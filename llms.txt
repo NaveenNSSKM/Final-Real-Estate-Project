@@ -1,0 +1,11 @@
+# Beyond Wall Real Estate
+
+Beyond Wall is a premium real estate platform for residential, new launch, commercial properties, and plots across major Indian cities including Bengaluru, Mumbai, Pune, Chennai, Kolkata, Ahmedabad, Delhi, Noida, Gurgaon, Hyderabad, Thane, and Navi Mumbai.
+
+## Purpose
+This website allows users to browse top real estate picks, recommended properties, and research insights. 
+
+## Structure
+- The homepage (`index.html`) contains the main search interface and highlighted properties.
+- Property details (`property-details.html`) provides in-depth information on specific listings.
+- We support a responsive, mobile-friendly design with rich accessibility features to assist all users and agents.

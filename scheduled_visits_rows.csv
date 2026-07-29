@@ -1,0 +1,4 @@
+id,property_id,property_title,client_name,client_phone,client_email,visit_date,visit_time,notes,status,agent_name,agent_role,created_at
+2,bg-res-2,3 BHK Luxury Apartment Indiranagar,Naveen Kumar S,9790486506,naveen@gmail.com,2026-07-30,Afternoon (02:00 PM - 04:00 PM),,completed,Priya Sharma,Owner - Indiranagar Realty,2026-07-29 09:51:12.574+00
+3,bg-res-3,2 BHK Gated Community Koramangala 4th Block,Ramesh,9890989090,ramesh@gmail.com,2026-07-31,Afternoon (02:00 PM - 04:00 PM),,confirmed,Suresh Menon,Owner - Koramangala Rentals,2026-07-29 11:13:17.718+00
+4,bg-nl-2,Prestige Lavender Fields Varthur,ssss,44444444444444,sssss@gmail.com,2026-07-29,Morning (10:00 AM - 12:00 PM),,pending,Prestige Estates,Verified Builder - Prestige Lounge,2026-07-29 11:17:47.416+00

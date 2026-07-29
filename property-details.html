@@ -1,0 +1,4075 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Details - Property Rental</title>
+    <meta name="description"
+        content="Explore detailed specifications, high-res photos, 360 virtual tour, floor plans, pricing breakup, amenities, financial calculator, resident reviews, and owner contact details for your selected rental property.">
+    <!-- FontAwesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase JS SDK & Service Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-glow: rgba(37, 99, 235, 0.4);
+            --gradient-1: linear-gradient(135deg, #7c3aed, #6366f1);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --text-light: #f8fafc;
+            --shadow-float: 0 20px 40px rgba(0, 0, 0, 0.08);
+            --accent-purple: #7c3aed;
+            --accent-indigo: #6366f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* ---------------------------------
+           FIXED HEADER WRAPPER (Identical to properties.html)
+           --------------------------------- */
+        .header-wrapper {
+            padding: 16px 40px 16px 40px;
+            display: flex;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: #ffffff;
+            animation: slideDownFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        .prop-header {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px 8px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .prop-header:hover {
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .prop-header-left {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .prop-header-left a {
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .prop-header-left a:hover {
+            transform: scale(1.04);
+        }
+
+        .prop-header-left img {
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .prop-header-center {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            max-width: 700px;
+            margin: 0 24px;
+            min-width: 0;
+        }
+
+        .prop-location-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0 20px;
+            height: 46px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .prop-location-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .prop-location-btn i {
+            font-size: 12px;
+            color: #ffffff;
+            display: inline-block;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .prop-location-btn.active i {
+            transform: rotate(180deg);
+        }
+
+        .prop-location-btn:hover:not(.active) i {
+            transform: translateY(2px);
+        }
+
+        .prop-search-bar {
+            background: #ffffff;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            height: 46px;
+            flex: 1;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .prop-add-btn {
+            background: #7b42f6;
+            color: #ffffff;
+            border: none;
+            padding: 0 20px;
+            height: 38px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(123, 66, 246, 0.35);
+            white-space: nowrap;
+        }
+
+        .prop-add-btn:hover {
+            box-shadow: 0 6px 20px rgba(123, 66, 246, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .prop-add-btn i {
+            font-size: 13px;
+            transition: transform 0.3s ease;
+        }
+
+        .prop-add-btn:hover i {
+            transform: rotate(90deg);
+        }
+
+        .prop-search-input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            color: #1e293b;
+            font-weight: 500;
+            width: 100%;
+            padding: 10px 20px;
+            flex: 1;
+        }
+
+        .prop-selected-tags {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            max-width: calc(100% - 65px);
+            margin-left: 6px;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        .prop-selected-tags::-webkit-scrollbar {
+            display: none;
+        }
+
+        .prop-locality-tag {
+            background-color: #6338f0;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .prop-tag-text {
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .prop-count-badge {
+            flex-shrink: 0 !important;
+            border-radius: 20px !important;
+            padding: 4px 10px !important;
+            font-weight: 700 !important;
+            font-size: 12.5px !important;
+            background-color: #6338f0 !important;
+            color: #ffffff !important;
+        }
+
+        .prop-locality-tag i {
+            cursor: pointer;
+            font-size: 12px;
+            color: #9f7aea;
+            transition: color 0.2s;
+        }
+
+        .prop-locality-tag i:hover {
+            color: #6338f0;
+        }
+
+        .prop-search-input::placeholder {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        .prop-header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .prop-saved-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .prop-saved-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .prop-saved-btn i {
+            font-size: 18px;
+            color: #f43f5e;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .prop-saved-btn:hover i {
+            transform: scale(1.2);
+        }
+
+        /* Animations */
+        @keyframes slideDownFade {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes fadeInContent {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive Design & Viewport Adjustments */
+
+        /* Search Panel Overlay */
+        .prop-search-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 16px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 840px;
+            max-width: 92vw;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.94) 100%);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            z-index: 105;
+        }
+
+        .prop-search-panel.active {
+            display: block;
+            animation: panelFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .prop-sp-close-btn {
+            display: flex;
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        /* Mobile Drawer */
+        .prop-mobile-toggle-btn {
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .prop-mobile-menu {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(30, 41, 59, 0.96) 100%);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 14px;
+        }
+
+        .prop-mobile-menu.active {
+            display: block;
+        }
+
+        .prop-modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .prop-modal-backdrop.active {
+            display: block;
+        }
+
+        /* ---------------------------------
+           STICKY QUICK SUB-NAV BAR (Appears only after scrolling past photo gallery)
+           --------------------------------- */
+        .det-subnav-sticky {
+            position: fixed;
+            top: 86px;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 900;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-100%);
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .det-subnav-sticky.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .det-subnav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .det-subnav-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .det-subnav-item {
+            padding: 14px 20px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 14px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .det-subnav-item:hover {
+            color: #7c3aed;
+        }
+
+        .det-subnav-item.active {
+            color: #7c3aed;
+            border-bottom-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.04);
+        }
+
+        /* ---------------------------------
+           MAIN CONTENT LAYOUT
+           --------------------------------- */
+        .det-main-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 110px 20px 60px 20px;
+        }
+
+        /* Sub-Header Breadcrumb Bar */
+        .det-sub-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .det-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 22px 6px 8px;
+            border-radius: 40px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            color: #0f172a;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .det-back-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .det-back-btn:hover {
+            border-color: #c4b5fd;
+            background: #ffffff;
+            color: #7c3aed;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .det-back-btn:hover .det-back-icon-box {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #ffffff;
+            transform: translateX(-3px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+
+        .det-back-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .det-back-btn:hover::after {
+            left: 150%;
+        }
+
+        .det-breadcrumbs {
+            font-size: 13.5px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .det-breadcrumbs a {
+            color: #475569;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-weight: 600;
+        }
+
+        .det-breadcrumbs a:hover {
+            color: #7c3aed;
+        }
+
+        .det-header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .det-action-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .det-action-btn:hover,
+        .det-action-btn.active {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #ef4444;
+            transform: translateY(-1px);
+        }
+
+        /* Property Title Block */
+        .det-title-block {
+            margin-bottom: 20px;
+        }
+
+        .det-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 8px 0;
+            line-height: 1.3;
+            letter-spacing: -0.4px;
+        }
+
+        .det-subtitle {
+            font-size: 15px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 16px 0;
+            font-weight: 500;
+        }
+
+        .det-subtitle i {
+            color: #7c3aed;
+        }
+
+        /* Feature Highlight Pills Row */
+        .det-highlights-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .det-hl-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .det-hl-pill:hover {
+            border-color: #7c3aed;
+            color: #7c3aed;
+            transform: translateY(-1px);
+        }
+
+        .det-hl-pill.accent {
+            background: linear-gradient(135deg, #f5f3ff, #eef2ff);
+            border-color: #ddd6fe;
+            color: #6d28d9;
+        }
+
+        .det-hl-pill.success {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+
+        /* Photo Gallery Grid - Compact & Elegant Proportions */
+        .det-gallery-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: repeat(2, 175px);
+            gap: 12px;
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            position: relative;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .det-gallery-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border-radius: 14px;
+        }
+
+        .det-gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .det-gallery-item:hover img {
+            transform: scale(1.06);
+        }
+
+        .det-gallery-item.main {
+            grid-row: span 2;
+            border-radius: 16px;
+        }
+
+        .det-vt-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.95), rgba(99, 102, 241, 0.95));
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+            transition: all 0.25s ease;
+            z-index: 5;
+        }
+
+        .det-vt-badge:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 12px 28px rgba(124, 58, 237, 0.6);
+        }
+
+        .det-fp-badge {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .det-fp-badge:hover {
+            background: #6366f1;
+            transform: scale(1.04);
+        }
+
+        .det-photo-badge {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .det-photo-badge:hover {
+            background: #7c3aed;
+            transform: scale(1.04);
+        }
+
+        /* Details Content Layout (Left Main 68%, Right Contact Sidebar 32%) */
+        .det-layout-body {
+            display: flex;
+            gap: 32px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .det-left-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .det-right-col {
+            width: 360px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 140px;
+        }
+
+        /* Section Card Design */
+        .det-section-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            scroll-margin-top: 140px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .det-section-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            border-color: #cbd5e1;
+        }
+
+        /* Overview Metrics Row */
+        .det-metrics-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 24px;
+        }
+
+        .det-metric-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .det-metric-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .det-metric-val.price {
+            color: #6338f0;
+            font-size: 26px;
+        }
+
+        .det-metric-lbl {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .det-metric-link {
+            font-size: 12.5px;
+            color: #6338f0;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .det-metric-link:hover {
+            color: #4c1d95;
+        }
+
+        .det-sec-heading {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 22px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: -0.2px;
+        }
+
+        .det-sec-title-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .det-sec-heading i {
+            color: #7c3aed;
+        }
+
+        /* Specs Grid Table */
+        .det-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px 24px;
+        }
+
+        .det-spec-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .det-spec-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #f3e8ff;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .det-spec-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .det-spec-title {
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .det-spec-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+
+        /* Amenities Categories & Hover Effect */
+        .det-amenities-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 16px;
+        }
+
+        .det-amenity-pill {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 18px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .det-amenity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #f1f5f9;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .det-amenity-pill:hover {
+            border-color: #cbd5e1;
+            background: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        }
+
+        .det-amenity-pill:hover .det-amenity-icon {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #ffffff;
+        }
+
+        .det-am-cat-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .det-am-cat-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .det-am-cat-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .det-am-cat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .det-am-cat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .det-am-cat-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .det-am-cat-subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .det-am-cat-chevron {
+            color: #cbd5e1;
+            font-size: 18px;
+        }
+
+        /* Floor Plan Tabs & Blueprint SVG Box */
+        .det-fp-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .det-fp-tab {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .det-fp-tab.active {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .det-fp-content-box {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .det-fp-svg-container {
+            width: 100%;
+            max-width: 580px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .det-fp-dims-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .det-fp-dim-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .det-fp-dim-name {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .det-fp-dim-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+
+        /* Neighborhood & Map Card */
+        .det-locality-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .det-loc-tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .det-loc-tab.active {
+            background: #6338f0;
+            color: #ffffff;
+            border-color: #6338f0;
+        }
+
+        .det-proximity-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .det-prox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .det-prox-name {
+            font-size: 13.5px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .det-prox-name i {
+            color: #6366f1;
+        }
+
+        .det-prox-dist {
+            font-size: 13px;
+            font-weight: 800;
+            color: #6338f0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .det-prox-time {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .det-map-preview-box {
+            height: 200px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .det-map-bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 16px 16px;
+            opacity: 0.6;
+        }
+
+        .det-map-pin-btn {
+            position: relative;
+            z-index: 2;
+            background: #ffffff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: 2px solid #7c3aed;
+            transition: all 0.25s ease;
+        }
+
+        .det-map-pin-btn:hover {
+            transform: scale(1.06);
+            background: #7c3aed;
+            color: #ffffff;
+        }
+
+        /* Financial Calculator Card */
+        .det-calc-box {
+            background: linear-gradient(135deg, #faf5ff 0%, #f0f4ff 100%);
+            border: 1px solid #e9d5ff;
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .det-calc-row {
+            margin-bottom: 20px;
+        }
+
+        .det-calc-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .det-calc-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #cbd5e1;
+            outline: none;
+            accent-color: #7c3aed;
+            cursor: pointer;
+        }
+
+        .det-calc-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #ddd6fe;
+        }
+
+        .det-calc-sum-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid #e9d5ff;
+        }
+
+        .det-calc-sum-val {
+            font-size: 17px;
+            font-weight: 800;
+            color: #7c3aed;
+        }
+
+        .det-calc-sum-lbl {
+            font-size: 11.5px;
+            color: #64748b;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Resident Reviews Card */
+        .det-reviews-header {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .det-rating-score-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #ffffff;
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+            flex-shrink: 0;
+        }
+
+        .det-big-score {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .det-score-stars {
+            font-size: 11px;
+            color: #facc15;
+            margin-top: 4px;
+        }
+
+        .det-rating-bars {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .det-rbar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .det-rbar-track {
+            flex: 1;
+            height: 7px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .det-rbar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7c3aed, #6366f1);
+            border-radius: 4px;
+        }
+
+        .det-review-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .det-rev-user {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .det-rev-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .det-rev-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            color: #0f172a;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .det-rev-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .det-rev-meta {
+            font-size: 11.5px;
+            color: #64748b;
+        }
+
+        .det-rev-stars {
+            color: #f59e0b;
+            font-size: 12px;
+        }
+
+        .det-rev-text {
+            font-size: 13.5px;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        /* Similar Properties Cards Grid */
+        .det-similar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .det-sim-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .det-sim-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            border-color: #cbd5e1;
+        }
+
+        .det-sim-img-wrap {
+            height: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .det-sim-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .det-sim-card:hover .det-sim-img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .det-sim-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .det-sim-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .det-sim-price {
+            font-size: 18px;
+            font-weight: 800;
+            color: #6338f0;
+        }
+
+        .det-sim-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 4px 0 8px 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .det-sim-loc {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .det-sim-footer {
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        /* Right Sidebar Contact Card */
+        .det-owner-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 28px;
+            padding: 28px 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .det-owner-avatar-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .det-owner-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7c3aed, #9333ea);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffffff;
+            box-shadow: 0 0 0 6px #ede9fe;
+        }
+
+        .det-avatar-badge {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #10b981;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
+            z-index: 2;
+            animation: verifiedPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes verifiedPulse {
+            0%, 100% { box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15), 0 2px 14px rgba(16, 185, 129, 0.6); }
+        }
+
+        .det-owner-name-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .det-owner-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+        }
+
+        .det-owner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #d1fae5;
+            color: #047857;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 5px 14px;
+            border-radius: 20px;
+        }
+
+        .det-owner-badge i {
+            color: #059669;
+            font-size: 14px;
+        }
+
+        .det-owner-divider {
+            width: 100%;
+            border-bottom: 1.5px dotted #cbd5e1;
+            margin: 22px 0 20px 0;
+        }
+
+        .det-contact-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .det-btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #6d28d9, #7c3aed);
+            color: #ffffff;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(109, 40, 217, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .det-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(109, 40, 217, 0.45);
+        }
+
+        .det-btn-whatsapp {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            background: #ffffff;
+            border: 1.5px solid #a7f3d0;
+            color: #047857;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+        }
+
+        .det-btn-whatsapp i {
+            font-size: 20px;
+            color: #25d366;
+        }
+
+        .det-btn-whatsapp:hover {
+            background: #ecfdf5;
+            border-color: #6ee7b7;
+            transform: translateY(-2px);
+        }
+
+        .det-btn-secondary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+        }
+
+        .det-btn-secondary i {
+            font-size: 17px;
+            color: #64748b;
+        }
+
+        .det-btn-secondary:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        .det-owner-response-time {
+            font-size: 12.5px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-top: 18px;
+            text-align: center;
+        }
+
+        /* STICKY BOTTOM MOBILE ACTION BAR */
+        .det-mobile-sticky-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            z-index: 1200;
+            box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .det-msb-price {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .det-msb-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: #7c3aed;
+        }
+
+        .det-msb-lbl {
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .det-msb-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .det-msb-btn {
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .det-msb-btn.call {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            color: #ffffff;
+        }
+
+        .det-msb-btn.visit {
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* Modals */
+        .det-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .det-modal.active {
+            display: flex;
+            animation: modalFade 0.25s ease forwards;
+        }
+
+        @keyframes modalFade {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .det-modal-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+            color: #0f172a;
+        }
+
+        /* Custom Calendar Widget Styles */
+        .det-custom-calendar {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            margin-top: 6px;
+        }
+
+        .det-cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .det-cal-month-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .det-cal-nav {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .det-cal-nav:hover {
+            background: #7c3aed;
+            color: #ffffff;
+            border-color: #7c3aed;
+        }
+
+        .det-cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .det-cal-days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .det-cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .det-cal-day:hover:not(.disabled) {
+            background: #f1f5f9;
+            color: #7c3aed;
+        }
+
+        .det-cal-day.disabled {
+            color: #cbd5e1;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .det-cal-day.today {
+            border: 1.5px solid #c4b5fd;
+            color: #7c3aed;
+            font-weight: 800;
+        }
+
+        .det-cal-day.active {
+            background: linear-gradient(135deg, #7c3aed, #6366f1) !important;
+            color: #ffffff !important;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+
+        .det-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ffffff !important;
+            border: 2px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .det-modal-close:hover {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+            transform: scale(1.1);
+        }
+
+        .det-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .det-table td {
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .det-table td:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Schedule Visit Modal Custom UI/UX Styles */
+        .svc-modal-box {
+            max-width: 520px !important;
+            padding: 28px !important;
+            border-radius: 24px !important;
+        }
+
+        .svc-header {
+            margin-bottom: 20px;
+        }
+
+        .svc-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .svc-subtitle {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .svc-prop-badge {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .svc-prop-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .svc-prop-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .svc-prop-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .svc-prop-loc {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .svc-mode-toggle {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 14px;
+        }
+
+        .svc-mode-btn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .svc-mode-btn.active {
+            background: #ffffff;
+            color: #7c3aed;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .svc-section-lbl {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .svc-date-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .svc-date-chip {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .svc-date-chip:hover {
+            border-color: #cbd5e1;
+            background: #ffffff;
+        }
+
+        .svc-date-chip.active {
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            border-color: #7c3aed;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+        }
+
+        .svc-date-day {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .svc-date-num {
+            font-size: 14px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .svc-slot-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .svc-slot-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .svc-slot-card:hover {
+            border-color: #cbd5e1;
+            background: #ffffff;
+        }
+
+        .svc-slot-card.active {
+            background: #f5f3ff;
+            border-color: #7c3aed;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.12);
+        }
+
+        .svc-slot-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .svc-slot-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #7c3aed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .svc-slot-card.active .svc-slot-icon {
+            background: #7c3aed;
+            color: #ffffff;
+        }
+
+        .svc-slot-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .svc-slot-time {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .svc-slot-radio {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .svc-slot-card.active .svc-slot-radio {
+            border-color: #7c3aed;
+            background: #7c3aed;
+        }
+
+        .svc-slot-card.active .svc-slot-radio::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: block;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE MEDIA QUERIES (DESKTOP, TABLET, & MOBILE VIEWPORTS)
+           ========================================================================== */
+
+        /* Tablet Viewport (max-width: 992px) */
+        @media (max-width: 992px) {
+            .header-wrapper {
+                padding: 14px 24px;
+            }
+
+            .det-main-container {
+                padding: 100px 16px 80px 16px;
+                width: 100%;
+            }
+
+            .det-layout-body {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+                gap: 24px;
+            }
+
+            .det-left-col {
+                width: 100%;
+            }
+
+            .det-right-col {
+                width: 100%;
+                position: static;
+            }
+
+            .det-owner-card {
+                max-width: 440px;
+                width: 100%;
+                margin: 0 auto;
+            }
+
+            .det-section-card {
+                width: 100%;
+            }
+
+            .det-gallery-grid {
+                width: 100%;
+                grid-template-columns: 2fr 1fr 1fr;
+                grid-template-rows: repeat(2, 140px);
+                gap: 10px;
+                margin-bottom: 24px;
+                border-radius: 20px;
+                overflow: hidden;
+            }
+
+            .det-gallery-item.main {
+                grid-column: span 1;
+                grid-row: span 2;
+            }
+
+            .det-gallery-item {
+                border-radius: 12px;
+            }
+
+            .det-metrics-row {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+                width: 100%;
+            }
+
+            .det-specs-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+                width: 100%;
+            }
+
+            .det-similar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
+                width: 100%;
+            }
+        }
+
+        /* Mobile Header & Menu Drawer CSS */
+        .prop-mobile-toggle-btn {
+            display: none;
+        }
+
+        .prop-mobile-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 16px;
+            width: 240px;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            z-index: 2000;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .prop-mobile-menu.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .prop-mobile-menu-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .prop-mobile-loc-btn {
+            width: 100%;
+            justify-content: flex-start;
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        /* Mobile search bar inside drawer */
+        .prop-mobile-search-bar {
+            width: 100% !important;
+            height: 44px !important;
+            background: #ffffff !important;
+            border-radius: 26px !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 4px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+            box-sizing: border-box !important;
+        }
+        .prop-mobile-search-bar .prop-add-btn {
+            height: 36px !important;
+            padding: 0 14px !important;
+            border-radius: 20px !important;
+            font-size: 12.5px !important;
+            font-weight: 700 !important;
+            flex-shrink: 0 !important;
+            margin: 0 !important;
+        }
+        .prop-mobile-search-bar .prop-search-input {
+            font-size: 13.5px !important;
+            padding: 0 10px !important;
+            color: #1e293b !important;
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+
+        /* Mobile Saved button inside drawer */
+        .prop-mobile-saved-btn {
+            width: fit-content !important;
+            height: 40px !important;
+            padding: 0 18px !important;
+            background: rgba(255,255,255,0.08) !important;
+            border: 1px solid rgba(255,255,255,0.15) !important;
+            color: #ffffff !important;
+            border-radius: 20px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            align-self: flex-start !important;
+        }
+        .prop-mobile-saved-btn span {
+            display: inline-block !important;
+            color: #ffffff !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+        }
+        .prop-mobile-saved-btn i {
+            font-size: 15px !important;
+            color: #f43f5e !important;
+        }
+
+        /* Responsive header overrides - 100% matched with properties.html */
+        @media (max-width: 992px) {
+            .header-wrapper { 
+                padding: 12px 24px 12px 24px !important; 
+            }
+            .prop-header { 
+                border-radius: 50px !important; 
+                padding: 6px 12px 6px 16px !important; 
+                flex-wrap: nowrap !important; 
+                gap: 8px !important; 
+            }
+            .prop-header-center { 
+                margin: 0 8px !important; 
+                max-width: unset !important; 
+                order: unset !important; 
+                display: flex !important;
+            }
+            .prop-saved-btn span { 
+                display: none !important; 
+            }
+            .prop-saved-btn {
+                padding: 8px !important;
+                min-width: unset !important;
+                background: rgba(255,255,255,0.08) !important;
+                border-radius: 50% !important;
+                width: 38px !important;
+                height: 38px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+            .prop-saved-btn i {
+                margin: 0 !important;
+            }
+            .prop-header-left img {
+                height: 26px !important;
+            }
+            .prop-location-btn {
+                padding: 0 10px !important;
+                height: 38px !important;
+                font-size: 12.5px !important;
+            }
+            .prop-search-bar {
+                height: 38px !important;
+            }
+            .prop-add-btn {
+                padding: 0 10px !important;
+                height: 30px !important;
+                font-size: 12.5px !important;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .header-wrapper {
+                padding: 8px 12px 8px 12px !important;
+            }
+            .prop-header {
+                gap: 6px !important;
+                padding: 5px 10px 5px 14px !important;
+                border-radius: 36px !important;
+            }
+            .prop-location-btn {
+                padding: 0 8px !important;
+                font-size: 12px !important;
+            }
+            .prop-add-btn {
+                padding: 0 8px !important;
+                font-size: 12px !important;
+            }
+        }
+
+        /* Mobile Layout for Property Details Sections */
+        @media (max-width: 768px) {
+            /* ── Mobile Header ── */
+            .header-wrapper {
+                padding: 10px 16px 10px 16px !important;
+                flex-direction: column;
+            }
+            .prop-header {
+                padding: 6px 12px 6px 16px !important;
+                border-radius: 40px !important;
+            }
+            .prop-header-center {
+                display: none !important;
+            }
+            .prop-header-right .prop-saved-btn {
+                display: none !important;
+            }
+            .prop-mobile-toggle-btn {
+                display: flex !important;
+            }
+            .prop-header-left img {
+                height: 30px !important;
+            }
+            /* Mobile Drawer full-width below header */
+            .prop-mobile-menu {
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border-radius: 20px !important;
+                opacity: 1 !important;
+                transform: none !important;
+                pointer-events: auto !important;
+                margin-top: 10px;
+            }
+
+            .det-main-container {
+                width: 92%;
+                margin: 0 auto;
+                padding: 90px 0 84px 0;
+            }
+
+            .det-layout-body {
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .det-right-col {
+                width: 100%;
+                position: static;
+            }
+
+            .det-subnav-sticky {
+                top: 64px;
+            }
+
+            .det-subnav-container {
+                padding: 0 10px;
+                gap: 4px;
+            }
+
+            .det-subnav-item {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+
+            .det-title {
+                font-size: 22px;
+            }
+
+            .det-subtitle {
+                font-size: 13.5px;
+            }
+
+            .det-section-card {
+                padding: 20px 16px;
+                border-radius: 18px;
+            }
+
+            .det-sec-heading {
+                font-size: 18px;
+                margin-bottom: 18px;
+            }
+
+            .det-amenity-pill {
+                padding: 10px 16px;
+                font-size: 14px;
+                border-radius: 14px;
+                gap: 10px;
+            }
+
+            .det-mobile-sticky-bar {
+                display: flex;
+            }
+
+            .det-similar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .det-modal-box {
+                padding: 24px 18px;
+                border-radius: 20px;
+                max-width: 94%;
+            }
+        }
+
+        /* Small Mobile Viewport (max-width: 576px) */
+        @media (max-width: 576px) {
+            .det-similar-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .det-gallery-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: 240px;
+            }
+
+            .det-gallery-item:not(.main) {
+                display: none;
+            }
+
+            .det-gallery-item.main {
+                grid-column: span 1;
+                border-radius: 18px;
+            }
+
+            .det-photo-badge {
+                bottom: 12px;
+                right: 12px;
+                padding: 6px 14px;
+                font-size: 12px;
+            }
+
+            .det-metrics-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+                padding-bottom: 16px;
+                margin-bottom: 16px;
+            }
+
+            .det-metric-val {
+                font-size: 18px;
+            }
+
+            .det-metric-lbl {
+                font-size: 11.5px;
+            }
+
+            .det-specs-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .det-proximity-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .det-amenities-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .det-amenity-pill {
+                width: 100%;
+                justify-content: flex-start;
+                padding: 10px 14px;
+                font-size: 13.5px;
+            }
+
+            .det-title {
+                font-size: 20px;
+                line-height: 1.35;
+            }
+
+            .det-sub-bar {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 14px;
+            }
+
+            .det-back-btn {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .det-action-btn {
+                padding: 8px 14px;
+                font-size: 12.5px;
+            }
+
+            .det-breadcrumbs {
+                display: none;
+            }
+
+            .new-lightbox {
+                max-width: 95% !important;
+            }
+
+            .new-lb-body {
+                height: 280px;
+            }
+        }
+
+        .new-lightbox {
+            max-width: 780px !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            border-radius: 12px !important;
+            border: none !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2) !important;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .new-lb-header {
+            background: #7939ef;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .new-lb-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .new-lb-counter {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .new-lb-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .new-lb-close {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+
+        .new-lb-close:hover {
+            opacity: 1;
+        }
+
+        .new-lb-body {
+            position: relative;
+            background: #ffffff;
+            padding: 24px 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+        }
+
+        .new-lb-img-wrap {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .new-lb-img-wrap img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .new-lb-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            color: #1e293b;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .new-lb-nav:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            color: #7939ef;
+        }
+
+        .new-lb-nav.prev {
+            left: 20px;
+        }
+
+        .new-lb-nav.next {
+            right: 20px;
+        }
+
+        .new-lb-thumbs {
+            background: #f8fafc;
+            padding: 20px 24px;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+        }
+
+        .new-lb-thumbs::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .new-lb-thumbs::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .new-thumb-item {
+            width: 72px;
+            height: 72px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .new-thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .new-thumb-item.active {
+            border-color: #7939ef;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="prop-modal-backdrop" id="propModalBackdrop"></div>
+
+    <div class="header-wrapper">
+        <header class="prop-header">
+            <div class="prop-header-left">
+                <a href="index.html">
+                    <img src="images/logo (1).png" alt="Property Rental Logo">
+                </a>
+            </div>
+
+            <div class="prop-header-center">
+                <button class="prop-location-btn" onclick="toggleCategoryPanel()">
+                    <span>Residential in Bengaluru</span> <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="prop-search-bar">
+                    <button class="prop-add-btn" onclick="openLocalityDropdown()">
+                        <i class="fa-solid fa-plus"></i> Add
+                    </button>
+                    <div id="propSelectedTagsContainer" class="prop-selected-tags"></div>
+                    <input type="text" class="prop-search-input" placeholder="Search locality..." onclick="openLocalityDropdown()">
+                </div>
+            </div>
+
+            <!-- Expanded Purple Search Panel Overlay -->
+            <div class="prop-search-panel" id="propSearchPanel">
+                <button class="prop-sp-close-btn" onclick="closeSearchPanel()" aria-label="Close Search Panel">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="prop-sp-top">
+                    <span class="prop-sp-label">I'm Looking to</span>
+                    <div class="prop-sp-tabs">
+                        <button class="prop-sp-tab active">Residential Properties</button>
+                        <button class="prop-sp-tab">New Launch</button>
+                        <button class="prop-sp-tab">Commercial Properties</button>
+                        <button class="prop-sp-tab">Plots/Lands</button>
+                    </div>
+                </div>
+
+                <div class="prop-sp-bottom">
+                    <div class="prop-sp-search-container">
+                        <div class="prop-location-selector">
+                            <button class="prop-sp-location-btn" onclick="toggleLocationModal()">
+                                <span>Bengaluru</span> <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+
+                            <!-- The Dropdown Modal -->
+                            <div class="prop-location-modal" id="propLocationModal">
+                                <div class="prop-modal-search">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" placeholder="Search for city" value="Bengaluru">
+                                    <i class="fa-solid fa-crosshairs"></i>
+                                </div>
+
+                                <div class="prop-modal-section-title">Popular Cities</div>
+                                <div class="prop-cities-grid">
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-bridge-water"></i></div> Mumbai</button>
+                                    <button class="prop-city-btn active"><div class="prop-city-icon"><i class="fa-solid fa-city"></i></div> Bengaluru</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-archway"></i></div> Hyderabad</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-brands fa-fort-awesome"></i></div> Pune</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-vihara"></i></div> Chennai</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-monument"></i></div> Delhi</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-building"></i></div> Gurgaon</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-building-user"></i></div> Noida</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-landmark"></i></div> Kolkata</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-industry"></i></div> Ahmedabad</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-water"></i></div> Thane</button>
+                                    <button class="prop-city-btn"><div class="prop-city-icon"><i class="fa-solid fa-tree-city"></i></div> Navi Mumbai</button>
+                                </div>
+
+                                <div class="prop-modal-section-title">Other cities</div>
+                                <div class="prop-other-cities-grid">
+                                    <a class="prop-other-city-link">Abohar</a>
+                                    <a class="prop-other-city-link">Abu Dhabi</a>
+                                    <a class="prop-other-city-link">Adilabad</a>
+                                    <a class="prop-other-city-link">Agarmalwa</a>
+                                    <a class="prop-other-city-link">Agartala</a>
+                                    <a class="prop-other-city-link">Agra</a>
+                                    <a class="prop-other-city-link">Ahmednagar</a>
+                                    <a class="prop-other-city-link">Aizawl</a>
+                                    <a class="prop-other-city-link">Ajman</a>
+                                    <a class="prop-other-city-link">Ajmer</a>
+                                    <a class="prop-other-city-link">Akola</a>
+                                    <a class="prop-other-city-link">Alappuzha</a>
+                                    <a class="prop-other-city-link">Alibag</a>
+                                    <a class="prop-other-city-link">Aligarh</a>
+                                    <a class="prop-other-city-link">Alipurduar</a>
+                                    <a class="prop-other-city-link">Alirajpur</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="prop-sp-divider"></div>
+                        <div class="prop-locality-selector" style="flex: 1; position: relative; height: 100%; display: flex; align-items: center; padding-right: 6px;">
+                            <i class="fa-solid fa-magnifying-glass" style="color: #9ca3af; margin-left: 12px; margin-right: 12px; font-size: 16px;"></i>
+                            <input type="text" class="prop-sp-input" placeholder="Search locality, landmark..." onclick="toggleLocalityModal(event)" style="width: 100%; padding-left: 0;">
+                            <button class="search-action-btn" style="height: calc(100% - 10px); padding: 0 24px; border-radius: 30px; background: linear-gradient(135deg, #7c3aed, #6366f1); color: white; border: none; font-weight: 700; cursor: pointer; white-space: nowrap; margin-left: 10px; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); transition: all 0.2s ease;">Search</button>
+
+                            <div class="prop-locality-modal" id="propLocalityModal">
+                                <!-- Populated dynamically via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prop-header-right">
+                <button class="prop-saved-btn">
+                    <i class="fa-solid fa-heart"></i> <span>Saved</span>
+                </button>
+                <button class="prop-mobile-toggle-btn" id="propMobileToggleBtn" onclick="toggleMobileHeaderMenu(event)" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Header Dropdown Drawer -->
+        <div class="prop-mobile-menu" id="propMobileMenu">
+            <div class="prop-mobile-menu-inner">
+                <button class="prop-location-btn prop-mobile-loc-btn" onclick="toggleCategoryPanel(); closeMobileHeaderMenu();">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Residential in Bengaluru</span>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+                <div class="prop-search-bar prop-mobile-search-bar">
+                    <button class="prop-add-btn" onclick="openLocalityDropdown(); closeMobileHeaderMenu();">
+                        <i class="fa-solid fa-plus"></i> Add
+                    </button>
+                    <div id="propMobileSelectedTagsContainer" class="prop-selected-tags"></div>
+                    <input type="text" class="prop-search-input" placeholder="Search locality..." onclick="openLocalityDropdown(); closeMobileHeaderMenu();">
+                </div>
+                <button class="prop-saved-btn prop-mobile-saved-btn">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>Saved</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loader for Property Details -->
+    <div id="detLoadingSpinner" style="display: flex; justify-content: center; align-items: center; height: 60vh; color: #6366f1; font-weight: 600; font-size: 16px;">
+        <i class="fa-solid fa-spinner fa-spin" style="margin-right: 12px; font-size: 28px;"></i> Loading Property Details...
+    </div>
+
+    <!-- STICKY SUB-NAV BAR FOR QUICK JUMP -->
+    <div class="det-subnav-sticky" id="detSubnavSticky">
+        <div class="det-subnav-container">
+            <button class="det-subnav-item active" onclick="scrollToSection('secOverview')"><i
+                    class="fa-solid fa-circle-info"></i> Overview</button>
+            <button class="det-subnav-item" onclick="scrollToSection('secSpecs')"><i class="fa-solid fa-list-check"></i>
+                Specs</button>
+            <button class="det-subnav-item" onclick="scrollToSection('secAmenities')"><i class="fa-solid fa-shield"></i>
+                Amenities</button>
+            <button class="det-subnav-item" onclick="scrollToSection('secLocality')"><i class="fa-solid fa-route"></i>
+                Neighborhood</button>
+            <button class="det-subnav-item" onclick="scrollToSection('secSimilar')"><i
+                    class="fa-solid fa-house-circle-check"></i> Similar Homes</button>
+        </div>
+    </div>
+
+    <!-- Wrap actual content to hide initially -->
+    <div id="detContentWrapper" style="display: none; animation: fadeInContent 0.4s ease forwards;">
+
+    <!-- Main Property Details Container -->
+    <div class="det-main-container" id="secOverview">
+
+        <!-- Sub-Bar: Back Navigation & Share -->
+        <div class="det-sub-bar">
+            <a href="javascript:history.back()" class="det-back-btn">
+                <div class="det-back-icon-box">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+                <span>Back to Properties</span>
+            </a>
+
+
+            <div class="det-header-actions">
+                <button class="det-action-btn" id="detFavBtn" onclick="toggleDetFavorite(this)">
+                    <i class="fa-regular fa-heart"></i> Save
+                </button>
+                <button class="det-action-btn" onclick="shareProperty()">
+                    <i class="fa-solid fa-share-nodes"></i> Share
+                </button>
+            </div>
+        </div>
+
+        <!-- Property Title & Subtitle -->
+        <div class="det-title-block">
+            <h1 class="det-title" id="detTitle">2 BHK Villa House for rent in Whitefield, Bengaluru</h1>
+            <p class="det-subtitle" id="detSubtitle">
+                <i class="fa-solid fa-location-dot"></i> Whitefield Main Road, Near ITPL, Bengaluru • <span
+                    id="detDistance">4.15 km away</span>
+            </p>
+
+        </div>
+
+        <!-- Photo Gallery Grid with Virtual Tour & Blueprint Badges -->
+        <div class="det-gallery-grid" id="detGalleryGrid">
+            <div class="det-gallery-item main" onclick="openPhotoModal(0)">
+                <img id="imgMain" src="images/top-pick-1.png" alt="Property Main Photo">
+
+            </div>
+            <div class="det-gallery-item" onclick="openPhotoModal(1)">
+                <img loading="lazy" id="img1" src="images/modern-2.png" alt="Property Living Room">
+            </div>
+            <div class="det-gallery-item" onclick="openPhotoModal(2)">
+                <img loading="lazy" id="img2" src="images/modern-3.png" alt="Property Bedroom">
+
+            </div>
+            <div class="det-gallery-item" onclick="openPhotoModal(3)">
+                <img loading="lazy" id="img3" src="images/1BhK.jpg" alt="Property Kitchen">
+            </div>
+            <div class="det-gallery-item" onclick="openPhotoModal(4)">
+                <img loading="lazy" id="img4" src="images/hero-bg.jpg" alt="Property Garden View">
+                <div class="det-photo-badge" onclick="event.stopPropagation(); openPhotoModal(0);">
+                    <i class="fa-solid fa-images"></i> <span id="photoBadgeCount">1/5 Photos</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layout Body (Left Specs 68%, Right Contact Sidebar 32%) -->
+        <div class="det-layout-body">
+
+            <!-- Left Main Column -->
+            <div class="det-left-col">
+
+                <!-- Overview & Rent Box Card -->
+                <div class="det-section-card" id="secSpecs">
+                    <div class="det-metrics-row">
+                        <div class="det-metric-item">
+                            <span class="det-metric-val price" id="detRent">₹32,000</span>
+                            <span class="det-metric-lbl">Monthly Rent</span>
+                        </div>
+                        <div class="det-metric-item">
+                            <span class="det-metric-val" id="detDeposit">₹1,50,000</span>
+                            <span class="det-metric-lbl">Security Deposit</span>
+                        </div>
+                        <div class="det-metric-item">
+                            <span class="det-metric-val" id="detArea">1,400 sq.ft</span>
+                            <span class="det-metric-lbl">Built-up Area</span>
+                        </div>
+                        <div class="det-metric-item">
+                            <span class="det-metric-val" id="detFurnishing">Semi-furnished</span>
+                            <span class="det-metric-lbl">Furnishing Status</span>
+                        </div>
+                    </div>
+
+                    <!-- Key Specifications Grid -->
+                    <h3 class="det-sec-heading">
+                        <span class="det-sec-title-left"><i class="fa-solid fa-list-check"></i> Property
+                            Specifications</span>
+                    </h3>
+                    <div class="det-specs-grid">
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-bed"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Bedrooms</span>
+                                <span class="det-spec-value" id="specBeds">2 Bedrooms</span>
+                            </div>
+                        </div>
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-bath"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Bathrooms</span>
+                                <span class="det-spec-value" id="specBaths">2 Bathrooms</span>
+                            </div>
+                        </div>
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-warehouse"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Carpet Area</span>
+                                <span class="det-spec-value" id="specCarpet">1,150 sq.ft</span>
+                            </div>
+                        </div>
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-compass"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Facing</span>
+                                <span class="det-spec-value">East Facing (Vaastu)</span>
+                            </div>
+                        </div>
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-building"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Floor Level</span>
+                                <span class="det-spec-value">Ground Floor (Total 2 Floors)</span>
+                            </div>
+                        </div>
+                        <div class="det-spec-cell">
+                            <div class="det-spec-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div class="det-spec-info">
+                                <span class="det-spec-title">Available From</span>
+                                <span class="det-spec-value">Immediately</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities Checklist Card -->
+                <div class="det-section-card" id="secAmenities">
+                    <h3 class="det-sec-heading"><span class="det-sec-title-left"><i class="fa-solid fa-shield"
+                                style="color: #7c3aed;"></i> Amenities & Society Features</span></h3>
+                    <div class="det-amenities-grid" id="detAmenitiesGrid">
+                        <div class="det-amenity-pill">
+                            <i class="fa-solid fa-square-parking det-amenity-icon"></i>
+                            <span>Parking</span>
+                        </div>
+                        <div class="det-amenity-pill">
+                            <i class="fa-solid fa-droplet det-amenity-icon"></i>
+                            <span>24/7 Water Supply</span>
+                        </div>
+                        <div class="det-amenity-pill">
+                            <i class="fa-solid fa-shield det-amenity-icon"></i>
+                            <span>24/7 Security</span>
+                        </div>
+                        <div class="det-amenity-pill">
+                            <i class="fa-solid fa-bolt det-amenity-icon"></i>
+                            <span>Power Backup</span>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Locality & Proximity Highlights Card -->
+                <div class="det-section-card" id="secLocality">
+                    <h3 class="det-sec-heading"><span class="det-sec-title-left"><i class="fa-solid fa-route"></i>
+                            Nearby Essentials & Connectivity</span></h3>
+
+                    <div class="det-locality-tabs">
+                        <button class="det-loc-tab active" onclick="filterProximity('all')">All</button>
+                        <button class="det-loc-tab" onclick="filterProximity('transit')">Transit</button>
+                        <button class="det-loc-tab" onclick="filterProximity('work')">Tech Parks</button>
+                        <button class="det-loc-tab" onclick="filterProximity('health')">Hospitals</button>
+                        <button class="det-loc-tab" onclick="filterProximity('shop')">Shopping</button>
+                    </div>
+
+                    <div class="det-proximity-grid" id="detProximityGrid">
+                        <div class="det-prox-item" data-cat="transit">
+                            <span class="det-prox-name"><i class="fa-solid fa-train-subway"></i> Namma Metro
+                                Station</span>
+                            <div class="det-prox-dist">
+                                <span>1.2 km</span>
+                                <span class="det-prox-time">4 mins drive</span>
+                            </div>
+                        </div>
+                        <div class="det-prox-item" data-cat="work">
+                            <span class="det-prox-name"><i class="fa-solid fa-laptop-code"></i> ITPL Tech Park</span>
+                            <div class="det-prox-dist">
+                                <span>2.5 km</span>
+                                <span class="det-prox-time">8 mins drive</span>
+                            </div>
+                        </div>
+                        <div class="det-prox-item" data-cat="health">
+                            <span class="det-prox-name"><i class="fa-solid fa-hospital"></i> Manipal Hospital</span>
+                            <div class="det-prox-dist">
+                                <span>800 m</span>
+                                <span class="det-prox-time">3 mins walk</span>
+                            </div>
+                        </div>
+                        <div class="det-prox-item" data-cat="shop">
+                            <span class="det-prox-name"><i class="fa-solid fa-bag-shopping"></i> Forum Value Mall</span>
+                            <div class="det-prox-dist">
+                                <span>400 m</span>
+                                <span class="det-prox-time">2 mins walk</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Embedded Interactive Map Box -->
+                    <div class="det-map-preview-box">
+                        <div class="det-map-bg-pattern"></div>
+                        <button class="det-map-pin-btn" onclick="openGoogleMapDirections()">
+                            <i class="fa-solid fa-map-location-dot"></i> View Whitefield Location on Google Maps
+                        </button>
+                    </div>
+                </div>
+
+
+
+                <!-- Similar Properties Recommendations Section -->
+                <div class="det-section-card" id="secSimilar">
+                    <h3 class="det-sec-heading"><span class="det-sec-title-left"><i
+                                class="fa-solid fa-house-circle-check"></i> Similar Rentals You May Like</span></h3>
+
+                    <div class="det-similar-grid">
+                        <a href="property-details.html?id=2" class="det-sim-card">
+                            <div class="det-sim-img-wrap">
+                                <img loading="lazy" src="images/modern-2.png" alt="Similar Property 1">
+                                <span class="det-sim-badge">HSR Layout</span>
+                            </div>
+                            <div class="det-sim-body">
+                                <div class="det-sim-price">₹24,500/mo</div>
+                                <div class="det-sim-title">2 BHK Flat for rent in HSR Layout</div>
+                                <div class="det-sim-loc"><i class="fa-solid fa-location-dot"></i> Sector 2, HSR Layout
+                                </div>
+                                <div class="det-sim-footer">
+                                    <span>2 Beds • 2 Baths</span>
+                                    <span>1,150 sq.ft</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="property-details.html?id=3" class="det-sim-card">
+                            <div class="det-sim-img-wrap">
+                                <img loading="lazy" src="images/modern-3.png" alt="Similar Property 2">
+                                <span class="det-sim-badge">Indiranagar</span>
+                            </div>
+                            <div class="det-sim-body">
+                                <div class="det-sim-price">₹45,000/mo</div>
+                                <div class="det-sim-title">3 BHK Luxury Apartment in Indiranagar</div>
+                                <div class="det-sim-loc"><i class="fa-solid fa-location-dot"></i> 100 Feet Road</div>
+                                <div class="det-sim-footer">
+                                    <span>3 Beds • 3 Baths</span>
+                                    <span>1,850 sq.ft</span>
+                                </div>
+                            </div>
+                        </a>
+
+                        <a href="property-details.html?id=1" class="det-sim-card">
+                            <div class="det-sim-img-wrap">
+                                <img loading="lazy" src="images/top-pick-3.png" alt="Similar Property 3">
+                                <span class="det-sim-badge">Maragondanahalli</span>
+                            </div>
+                            <div class="det-sim-body">
+                                <div class="det-sim-price">₹9,000/mo</div>
+                                <div class="det-sim-title">1 BHK Independent House for Rent</div>
+                                <div class="det-sim-loc"><i class="fa-solid fa-location-dot"></i> Maragondanahalli Road
+                                </div>
+                                <div class="det-sim-footer">
+                                    <span>1 Bed • 1 Bath</span>
+                                    <span>450 sq.ft</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Sticky Contact Sidebar -->
+            <div class="det-right-col">
+                <div class="det-owner-card">
+                    <div class="det-owner-avatar-wrap">
+                        <div class="det-owner-avatar" id="detOwnerAvatar"></div>
+                        <div class="det-avatar-badge" title="Verified Owner">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="#10b981" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.7l-3.61.81.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82 1.89 3.2L12 21.04l3.4 1.46 1.89-3.2 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="det-owner-name-wrap">
+                        <div class="det-owner-name" id="detOwnerName"></div>
+                        <span class="det-owner-badge" id="detOwnerBadge">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="#059669" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.7l-3.61.81.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82 1.89 3.2L12 21.04l3.4 1.46 1.89-3.2 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/>
+                            </svg>
+                            Verified Owner
+                        </span>
+                    </div>
+
+                    <div class="det-owner-divider"></div>
+
+                    <div class="det-contact-actions">
+                        <button class="det-btn-primary" id="detCallBtn" onclick="revealPhoneNumber(this)">
+                            <i class="fa-solid fa-phone"></i> Call Agent
+                        </button>
+                        <button class="det-btn-whatsapp" onclick="openWhatsAppChat()">
+                            <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+                        </button>
+                        <button class="det-btn-secondary" onclick="openScheduleVisitModal()">
+                            <i class="fa-solid fa-calendar-days"></i> Schedule Site Visit
+                        </button>
+                    </div>
+
+                    <div class="det-owner-response-time">
+                        Response time: ~5 minutes
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    </div>
+
+    <!-- STICKY BOTTOM MOBILE ACTION BAR -->
+    <div class="det-mobile-sticky-bar">
+        <div class="det-msb-price">
+            <span class="det-msb-val" id="detMsbRent">₹32,000/mo</span>
+            <span class="det-msb-lbl">Zero Brokerage</span>
+        </div>
+        <div class="det-msb-btns">
+            <button class="det-msb-btn visit" onclick="openScheduleVisitModal()"><i class="fa-regular fa-calendar"></i>
+                Visit</button>
+            <button class="det-msb-btn call" onclick="revealPhoneNumber(this)"><i class="fa-solid fa-phone"></i>
+                Call</button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Price Breakup Modal -->
+    <div class="det-modal" id="priceBreakupModal" onclick="closeModal('priceBreakupModal')">
+        <div class="det-modal-box" onclick="event.stopPropagation()">
+            <button class="det-modal-close" onclick="closeModal('priceBreakupModal')" aria-label="Close"><i
+                    class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin: 0 0 16px 0; color: #0f172a; font-size: 18px;"><i class="fa-solid fa-calculator"
+                    style="color: #7c3aed;"></i> Rent & Deposit Breakup</h3>
+            <table class="det-table">
+                <tr>
+                    <td>Monthly Rent</td>
+                    <td id="mbRent">₹32,000</td>
+                </tr>
+                <tr>
+                    <td>Security Deposit</td>
+                    <td id="mbDeposit">₹1,50,000</td>
+                </tr>
+                <tr>
+                    <td>Monthly Maintenance</td>
+                    <td id="mbMaint">₹2,500</td>
+                </tr>
+                <tr>
+                    <td>Lock-in Period</td>
+                    <td>6 Months</td>
+                </tr>
+                <tr>
+                    <td>Brokerage Fee</td>
+                    <td>₹0 (Zero Brokerage)</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Schedule Site Visit Modal (Normal Form Layout) -->
+    <div class="det-modal" id="scheduleModal" onclick="closeModal('scheduleModal')">
+        <div class="det-modal-box" onclick="event.stopPropagation()">
+            <button class="det-modal-close" onclick="closeModal('scheduleModal')" aria-label="Close"><i
+                    class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin: 0 0 16px 0; color: #0f172a; font-size: 18px;"><i class="fa-regular fa-calendar-check"
+                    style="color: #7c3aed;"></i> Schedule Site Visit</h3>
+            <form onsubmit="handleScheduleSubmit(event)">
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Your Full Name *</label>
+                    <input type="text" id="scheduleClientName" required placeholder="e.g. Rahul Sharma"
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; outline: none; font-weight: 500;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Mobile Phone Number *</label>
+                    <input type="tel" id="scheduleClientPhone" required placeholder="e.g. +91 98765 43210"
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; outline: none; font-weight: 500;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Email Address (Optional)</label>
+                    <input type="email" id="scheduleClientEmail" placeholder="e.g. rahul@gmail.com"
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; outline: none; font-weight: 500;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Select Date *</label>
+                    <input type="date" id="scheduleVisitDateInput" required
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; outline: none; font-weight: 500;">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Preferred Time Slot *</label>
+                    <select id="scheduleVisitTimeSelect"
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; outline: none; font-weight: 500;">
+                        <option>Morning (10:00 AM - 12:00 PM)</option>
+                        <option>Afternoon (02:00 PM - 04:00 PM)</option>
+                        <option>Evening (05:00 PM - 07:00 PM)</option>
+                    </select>
+                </div>
+                <button type="submit" class="det-btn-primary" id="scheduleSubmitBtn">Confirm Visit Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 360° Virtual Tour Modal -->
+    <div class="det-modal" id="virtualTourModal" onclick="closeModal('virtualTourModal')">
+        <div class="det-modal-box" onclick="event.stopPropagation()"
+            style="max-width: 840px; padding: 24px; background: #0f172a; color: white;">
+            <button class="det-modal-close" onclick="closeModal('virtualTourModal')" aria-label="Close Virtual Tour"><i
+                    class="fa-solid fa-xmark"></i></button>
+            <h3
+                style="margin: 0 0 16px 0; color: #ffffff; font-size: 20px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-vr-cardboard" style="color: #7c3aed;"></i> 360° Interactive Virtual Tour
+            </h3>
+
+            <div
+                style="position: relative; width: 100%; height: 420px; border-radius: 16px; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center;">
+                <img loading="lazy" id="vtMainImg" src="images/top-pick-1.png"
+                    style="width: 100%; height: 100%; object-fit: cover; filter: brightness(0.95); transition: transform 0.6s ease;">
+
+                <div
+                    style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.85); backdrop-filter: blur(10px); padding: 8px 18px; border-radius: 30px; display: flex; gap: 10px; border: 1px solid rgba(255,255,255,0.2);">
+                    <button onclick="changeVtRoom('images/top-pick-1.png')"
+                        style="background: #7c3aed; color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer;">Living
+                        Room</button>
+                    <button onclick="changeVtRoom('images/modern-2.png')"
+                        style="background: rgba(255,255,255,0.15); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer;">Master
+                        Bedroom</button>
+                    <button onclick="changeVtRoom('images/modern-3.png')"
+                        style="background: rgba(255,255,255,0.15); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer;">Balcony
+                        Deck</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Lightbox Modal (Redesigned) -->
+    <div class="det-modal" id="photoModal" onclick="closeModal('photoModal')">
+        <div class="det-modal-box new-lightbox" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="new-lb-header">
+                <div class="new-lb-header-left">
+                    <span class="new-lb-counter" id="lbCounter">1 / 5</span>
+                    <span class="new-lb-title">Project Images</span>
+                </div>
+                <button class="new-lb-close" onclick="closeModal('photoModal')"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="new-lb-body">
+                <button class="new-lb-nav prev" onclick="prevPhoto()"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="new-lb-img-wrap">
+                    <img loading="lazy" id="lightboxImg" src="images/top-pick-1.png">
+                </div>
+                <button class="new-lb-nav next" onclick="nextPhoto()"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+
+            <!-- Thumbnails Area -->
+            <div class="new-lb-thumbs" id="lbThumbnails">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Form Modal -->
+    <div class="det-modal" id="reviewModal" onclick="closeModal('reviewModal')">
+        <div class="det-modal-box" onclick="event.stopPropagation()">
+            <button class="det-modal-close" onclick="closeModal('reviewModal')" aria-label="Close"><i
+                    class="fa-solid fa-xmark"></i></button>
+            <h3 style="margin: 0 0 16px 0; color: #0f172a; font-size: 18px;"><i class="fa-solid fa-pen-to-square"
+                    style="color: #7c3aed;"></i> Write a Resident Review</h3>
+            <form onsubmit="handleReviewSubmit(event)">
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Your
+                        Name</label>
+                    <input type="text" required placeholder="e.g. Rahul Sharma"
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; outline: none; font-weight: 500;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Overall
+                        Rating</label>
+                    <select
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; outline: none; font-weight: 500;">
+                        <option>5.0 ★★★★★ (Excellent)</option>
+                        <option>4.0 ★★★★☆ (Good)</option>
+                        <option>3.0 ★★★☆☆ (Average)</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label
+                        style="display: block; font-size: 13px; color: #64748b; margin-bottom: 6px; font-weight: 600;">Review
+                        Feedback</label>
+                    <textarea required rows="4"
+                        placeholder="Share your experience about safety, amenities, and location..."
+                        style="width: 100%; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #cbd5e1; outline: none; font-weight: 500; font-family: inherit;"></textarea>
+                </div>
+                <button type="submit" class="det-btn-primary">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+    </div> <!-- End of #detContentWrapper -->
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const popupHTML = `
+                <div id="customToastOverlay" class="custom-toast-overlay">
+                    <div class="custom-toast-box">
+                        <div class="custom-toast-icon" id="customToastIcon">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
+                        <h3 class="custom-toast-title" id="customToastTitle"></h3>
+                        <p class="custom-toast-message" id="customToastMessage"></p>
+                        <button class="custom-toast-btn" onclick="document.getElementById('customToastOverlay').classList.remove('active')">Awesome, Thanks!</button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', popupHTML);
+
+            window.showSuccessPopup = function(title, message, isError = false) {
+                const overlay = document.getElementById('customToastOverlay');
+                const iconContainer = document.getElementById('customToastIcon');
+                if (!overlay) return alert(message);
+
+                document.getElementById('customToastTitle').textContent = title;
+                document.getElementById('customToastMessage').textContent = message;
+                
+                if (isError) {
+                    iconContainer.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    iconContainer.style.color = '#f87171';
+                    iconContainer.style.background = 'rgba(239,68,68,0.1)';
+                    iconContainer.style.boxShadow = '0 0 30px rgba(239,68,68,0.2)';
+                    overlay.querySelector('.custom-toast-btn').textContent = 'Try Again';
+                    overlay.querySelector('.custom-toast-btn').style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                    overlay.querySelector('.custom-toast-btn').style.boxShadow = '0 10px 20px -10px rgba(239, 68, 68, 0.6)';
+                } else {
+                    iconContainer.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+                    iconContainer.style.color = '#34d399';
+                    iconContainer.style.background = 'rgba(52,211,153,0.1)';
+                    iconContainer.style.boxShadow = '0 0 30px rgba(52,211,153,0.2)';
+                    overlay.querySelector('.custom-toast-btn').textContent = 'Awesome, Thanks!';
+                    overlay.querySelector('.custom-toast-btn').style.background = 'linear-gradient(135deg, #8b5cf6, #6d28d9)';
+                    overlay.querySelector('.custom-toast-btn').style.boxShadow = '0 10px 20px -10px rgba(139, 92, 246, 0.6)';
+                }
+
+                setTimeout(() => overlay.classList.add('active'), 10);
+            };
+        });
+
+        // --- Search Localities Autocomplete Logic ---
+        let cityLocalities = { 'Bengaluru': [] };
+        let currentCityLocalities = [];
+
+        async function initCityLocalities() {
+            if (window.HousingSupabase && window.HousingSupabase.getCityLocalities) {
+                const dynamicLocalities = await window.HousingSupabase.getCityLocalities();
+                if (Object.keys(dynamicLocalities).length > 0) {
+                    cityLocalities = dynamicLocalities;
+                    
+                    // Dynamically build the popular cities grid
+                    const citiesGrid = document.querySelector('.prop-cities-grid');
+                    if (citiesGrid) {
+                        let html = '';
+                        Object.keys(cityLocalities).forEach(city => {
+                            const isActive = city === getActiveCity() ? 'active' : '';
+                            html += `<button class="prop-city-btn ${isActive}"><div class="prop-city-icon"><i class="fa-solid fa-city"></i></div> ${city}</button>`;
+                        });
+                        citiesGrid.innerHTML = html;
+                        
+                        // Hide other cities since they are not in the dynamic list
+                        const otherCitiesTitle = document.querySelectorAll('.prop-modal-section-title')[1];
+                        const otherCitiesGrid = document.querySelector('.prop-other-cities-grid');
+                        if(otherCitiesTitle) otherCitiesTitle.style.display = 'none';
+                        if(otherCitiesGrid) otherCitiesGrid.style.display = 'none';
+                        
+                        // Reattach listeners to newly created city buttons
+                        attachCityBtnListeners();
+                    }
+                }
+            }
+        }
+        
+        function attachCityBtnListeners() {
+            const cityBtns = document.querySelectorAll('.prop-city-btn');
+            cityBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    cityBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const cityName = this.textContent.trim();
+                    
+                    // Update text in inner panel button
+                    const spLocationBtn = document.querySelector('.prop-sp-location-btn span');
+                    if(spLocationBtn) spLocationBtn.textContent = cityName;
+                    
+                    const headerLocSpan = document.querySelector('.prop-location-btn span');
+                    if(headerLocSpan) headerLocSpan.textContent = 'Residential in ' + cityName;
+                    
+                    // Clear selected localities when city changes
+                    const tagsContainer = document.getElementById('propSelectedTagsContainer');
+                    if(tagsContainer) tagsContainer.innerHTML = '';
+                    
+                    // Hide location modal after selection
+                    const locationModal = document.getElementById('propLocationModal');
+                    if(locationModal) locationModal.classList.remove('active');
+                    
+                    // Clear the locality input when city changes
+                    const locInput = document.querySelector('.prop-search-input');
+                    if (locInput) locInput.value = '';
+                });
+            });
+        }
+        
+        function getActiveCity() {
+            const activeCityBtn = document.querySelector('.prop-city-btn.active');
+            return activeCityBtn ? activeCityBtn.textContent.trim() : 'Bengaluru';
+        }
+
+        const propertiesDb = {
+            '1': {
+                id: '1',
+                title: '1 BHK Independent House for rent in Maragondanahalli, Bengaluru',
+                location: 'Maragondanahalli Main Road, Bengaluru',
+                distance: '3.25 km away',
+                rent: '₹9,000',
+                deposit: '₹40,000',
+                maint: '₹500',
+                area: '450 sq.ft',
+                carpet: '380 sq.ft',
+                furnishing: 'Un-furnished',
+                owner: 'Mallikarjun',
+                ownerType: 'Verified Owner',
+                phone: '+91 98450 12345',
+                photos: ['images/1BhK.jpg', 'images/modern-2.png', 'images/modern-3.png', 'images/top-pick-1.png', 'images/hero-bg.jpg'],
+                amenities: ['Parking', 'Water Supply', 'Security', 'Power Backup'],
+                beds: '1 Bedroom',
+                baths: '1 Bathroom'
+            },
+            '2': {
+                id: '2',
+                title: '2 BHK Flat for rent in HSR Layout, Bengaluru',
+                location: 'Sector 2, HSR Layout, Bengaluru',
+                distance: '1.80 km away',
+                rent: '₹24,500',
+                deposit: '₹1,00,000',
+                maint: '₹1,500',
+                area: '1,150 sq.ft',
+                carpet: '980 sq.ft',
+                furnishing: 'Semi-furnished',
+                owner: 'Ramesh Kumar',
+                ownerType: 'Verified Owner',
+                phone: '+91 97312 88490',
+                photos: ['images/modern-2.png', 'images/modern-3.png', 'images/1BhK.jpg', 'images/top-pick-1.png', 'images/hero-bg.jpg'],
+                amenities: ['Parking', 'Lift', 'Power Backup', 'Security', 'Fitness Gym', 'Garden'],
+                beds: '2 Bedrooms',
+                baths: '2 Bathrooms'
+            },
+            '3': {
+                id: '3',
+                title: '3 BHK Luxury Apartment for rent in Indiranagar, Bengaluru',
+                location: '100 Feet Road, Indiranagar, Bengaluru',
+                distance: '2.40 km away',
+                rent: '₹45,000',
+                deposit: '₹2,00,000',
+                maint: '₹3,000',
+                area: '1,850 sq.ft',
+                carpet: '1,520 sq.ft',
+                furnishing: 'Fully furnished',
+                owner: 'Priya Sharma',
+                ownerType: 'Verified Owner',
+                phone: '+91 99001 54321',
+                photos: ['images/modern-3.png', 'images/top-pick-1.png', 'images/modern-2.png', 'images/1BhK.jpg', 'images/hero-bg.jpg'],
+                amenities: ['Swimming Pool', 'Fitness Gym', 'Clubhouse', 'Security', 'Elevator', 'Gas Pipeline'],
+                beds: '3 Bedrooms',
+                baths: '3 Bathrooms'
+            },
+            '4': {
+                id: '4',
+                title: '2 BHK Villa House for rent in Whitefield, Bengaluru',
+                location: 'Whitefield Main Road, Near ITPL, Bengaluru',
+                distance: '4.15 km away',
+                rent: '₹32,000',
+                deposit: '₹1,50,000',
+                maint: '₹2,500',
+                area: '1,400 sq.ft',
+                carpet: '1,150 sq.ft',
+                furnishing: 'Semi-furnished',
+                owner: 'Venkatesh Babu',
+                ownerType: 'Verified Agent',
+                phone: '+91 98765 43210',
+                photos: ['images/top-pick-1.png', 'images/modern-2.png', 'images/modern-3.png', 'images/1BhK.jpg', 'images/hero-bg.jpg'],
+                amenities: ['Garden', 'Parking', 'Gas Pipeline', 'Security', 'Swimming Pool', 'Fitness Gym'],
+                beds: '2 Bedrooms',
+                baths: '2 Bathrooms'
+            }
+        };
+
+        let currentProp = propertiesDb['1'];
+        let currentPhotoIndex = 0;
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            initCityLocalities();
+            const urlParams = new URLSearchParams(window.location.search);
+            const propId = urlParams.get('id') || '1';
+
+            if (window.HousingSupabase) {
+                currentProp = await window.HousingSupabase.getPropertyById(propId);
+            } else {
+                currentProp = propertiesDb[propId] || propertiesDb['1'];
+            }
+            renderPropertyDetails(currentProp);
+
+            // Hide loader and show content
+            const loader = document.getElementById('detLoadingSpinner');
+            const content = document.getElementById('detContentWrapper');
+            if(loader) loader.style.display = 'none';
+            if(content) content.style.display = 'block';
+        });
+
+        function renderPropertyDetails(p) {
+            if (!p) return;
+            document.title = `${p.title} - Property Rental`;
+            if (document.getElementById('detTitle')) document.getElementById('detTitle').textContent = p.title;
+            if (document.getElementById('detSubtitle')) document.getElementById('detSubtitle').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${p.location} • <span id="detDistance">${p.distance || 'Prime Location'}</span>`;
+            if (document.getElementById('detBreadcrumbLoc')) document.getElementById('detBreadcrumbLoc').textContent = (p.location || p.city).split(',')[0];
+
+            if (document.getElementById('detRent')) document.getElementById('detRent').textContent = p.rent;
+            if (document.getElementById('detDeposit')) document.getElementById('detDeposit').textContent = p.deposit;
+            if (document.getElementById('detArea')) document.getElementById('detArea').textContent = p.area || p.plot_dimensions || 'N/A';
+            if (document.getElementById('detFurnishing')) document.getElementById('detFurnishing').textContent = p.furnishing || p.commercial_type || 'N/A';
+            if (document.getElementById('detMsbRent')) document.getElementById('detMsbRent').textContent = `${p.rent}/mo`;
+
+            if (document.getElementById('specBeds')) document.getElementById('specBeds').textContent = p.beds || p.possession_date || 'N/A';
+            if (document.getElementById('specBaths')) document.getElementById('specBaths').textContent = p.baths || p.rera_id || 'N/A';
+            if (document.getElementById('specCarpet')) document.getElementById('specCarpet').textContent = p.carpet || p.plot_dimensions || p.area || 'N/A';
+
+            const verifiedSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#059669" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 4px;"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.7l-3.61.81.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82 1.89 3.2L12 21.04l3.4 1.46 1.89-3.2 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>`;
+            
+            const ownerTypeStr = p.owner_type || p.ownerType || 'Verified Owner';
+            const agentCompanyStr = p.agent_company ? ` (${p.agent_company})` : '';
+            if (document.getElementById('detOwnerBadge')) {
+                document.getElementById('detOwnerBadge').innerHTML = `${verifiedSvg} ${ownerTypeStr}${agentCompanyStr}`;
+            }
+
+            // Dynamically set owner name and avatar initial
+            const fullName = p.owner_name || p.owner || 'Agent';
+            const firstInitial = fullName.trim().charAt(0).toUpperCase();
+            if (document.getElementById('detOwnerName')) {
+                document.getElementById('detOwnerName').textContent = fullName;
+            }
+            if (document.getElementById('detOwnerAvatar')) {
+                document.getElementById('detOwnerAvatar').textContent = firstInitial;
+            }
+
+            if (document.getElementById('mbRent')) document.getElementById('mbRent').textContent = p.rent;
+            if (document.getElementById('mbDeposit')) document.getElementById('mbDeposit').textContent = p.deposit;
+            if (document.getElementById('mbMaint')) document.getElementById('mbMaint').textContent = p.maint || '₹0';
+
+            const photos = (Array.isArray(p.photos) && p.photos.length > 0) ? p.photos : ['images/modern-2.png', 'images/modern-3.png', 'images/1BhK.jpg'];
+            const mainPhoto = photos[0] || 'images/modern-2.png';
+            if (document.getElementById('detHeroImg')) document.getElementById('detHeroImg').src = mainPhoto;
+            if (document.getElementById('imgMain')) document.getElementById('imgMain').src = mainPhoto;
+            if (document.getElementById('img1')) document.getElementById('img1').src = photos[1] || mainPhoto;
+            if (document.getElementById('img2')) document.getElementById('img2').src = photos[2] || mainPhoto;
+            if (document.getElementById('img3')) document.getElementById('img3').src = photos[3] || mainPhoto;
+            if (document.getElementById('img4')) document.getElementById('img4').src = photos[4] || mainPhoto;
+
+            const amGrid = document.getElementById('detAmenitiesGrid');
+            if (amGrid) {
+                let amHtml = '';
+                const iconMap = {
+                    'parking': 'fa-square-parking', 'water': 'fa-droplet', 'security': 'fa-shield',
+                    'power': 'fa-bolt', 'lift': 'fa-elevator', 'elevator': 'fa-elevator',
+                    'gym': 'fa-dumbbell', 'pool': 'fa-person-swimming', 'garden': 'fa-leaf'
+                };
+
+                const displayAmenities = p.amenities || ['Parking', 'Security', 'Water Supply'];
+                displayAmenities.forEach(am => {
+                    let iconClass = 'fa-check';
+                    const amLower = String(am).toLowerCase();
+                    for (const [key, val] of Object.entries(iconMap)) {
+                        if (amLower.includes(key)) {
+                            iconClass = val;
+                            break;
+                        }
+                    }
+                    amHtml += `
+                        <div class="det-amenity-pill">
+                            <i class="fa-solid ${iconClass} det-amenity-icon"></i>
+                            <span>${am}</span>
+                        </div>
+                    `;
+                });
+                amGrid.innerHTML = amHtml;
+            }
+
+            updateSubnavVisibility();
+        }
+
+        function revealPhoneNumber(btn) {
+            const phoneNum = currentProp.owner_phone || currentProp.phone || '+91 98765 43210';
+            btn.innerHTML = `<i class="fa-solid fa-phone-flip"></i> ${phoneNum}`;
+            btn.style.background = '#10b981';
+            btn.style.color = '#ffffff';
+        }
+
+        function openWhatsAppChat() {
+            const phoneNum = currentProp.owner_whatsapp || currentProp.owner_phone || currentProp.phone || '';
+            const cleanPhone = String(phoneNum).replace(/[^0-9]/g, '');
+            const agentName = currentProp.owner_name || currentProp.owner || 'Agent';
+            const title = currentProp.title || 'Property';
+            window.open(`https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(agentName)},%20I%20am%20interested%20in%20your%20property:%20${encodeURIComponent(title)}`, '_blank');
+        }
+
+        function openGoogleMapDirections() {
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentProp.location)}`, '_blank');
+        }
+
+        // Modals
+        function openPriceBreakupModal() { document.getElementById('priceBreakupModal').classList.add('active'); }
+        function openReviewFormModal() { document.getElementById('reviewModal').classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function openScheduleVisitModal() {
+            const dateInput = document.getElementById('scheduleVisitDateInput');
+            if (dateInput && !dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+                dateInput.min = today;
+            }
+            document.getElementById('scheduleModal').classList.add('active');
+        }
+
+        async function handleScheduleSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('scheduleSubmitBtn');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const clientName = document.getElementById('scheduleClientName')?.value.trim();
+            const clientPhone = document.getElementById('scheduleClientPhone')?.value.trim();
+            const clientEmail = document.getElementById('scheduleClientEmail')?.value.trim() || '';
+            const dateInput = document.getElementById('scheduleVisitDateInput')?.value || '';
+            const timeSelect = document.getElementById('scheduleVisitTimeSelect')?.value || '';
+
+            if (!clientName || !clientPhone) {
+                if (window.showSuccessPopup) {
+                    window.showSuccessPopup('Missing Fields', 'Please enter your Name and Mobile Phone Number.', true);
+                } else {
+                    alert('Please enter your Name and Mobile Phone Number.');
+                }
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+
+            const agentName = currentProp ? (currentProp.owner_name || 'Agent') : 'Agent';
+            let agentRole = 'N/A';
+            if (currentProp) {
+                const type = currentProp.owner_type || 'Agent';
+                const company = currentProp.agent_company ? ` - ${currentProp.agent_company}` : '';
+                agentRole = type + company;
+            }
+
+            const visitData = {
+                property_id: currentProp ? String(currentProp.id || '1') : '1',
+                property_title: currentProp ? currentProp.title : 'Property Visit',
+                client_name: clientName,
+                client_phone: clientPhone,
+                client_email: clientEmail,
+                visit_date: dateInput,
+                visit_time: timeSelect,
+                agent_name: agentName,
+                agent_role: agentRole
+            };
+
+            let res = { success: true, mode: 'local' };
+            if (window.HousingSupabase) {
+                res = await window.HousingSupabase.submitScheduledVisit(visitData);
+            }
+
+            if (submitBtn) submitBtn.disabled = false;
+
+            const storageNotice = res.mode === 'supabase' ? 'Saved to Supabase Cloud Database' : 'Saved to Local Storage';
+            if (window.showSuccessPopup) {
+                window.showSuccessPopup('Visit Scheduled', `Site Visit Scheduled Successfully!\nClient: ${clientName}\nDate: ${dateInput} | ${timeSelect}`);
+            } else {
+                alert(`🎉 Site Visit Scheduled Successfully!\n\n👤 Client Name: ${clientName}\n📞 Phone: ${clientPhone}\n📅 Date: ${dateInput}\n⏰ Time Slot: ${timeSelect}\n\n[${storageNotice}]\nThe owner/agent will contact you shortly.`);
+            }
+            closeModal('scheduleModal');
+        }
+
+        function handleReviewSubmit(e) {
+            e.preventDefault();
+            if (window.showSuccessPopup) {
+                window.showSuccessPopup('Review Submitted', 'Thank you! Your resident review has been submitted for verification.');
+            } else {
+                alert('Thank you! Your resident review has been submitted for verification.');
+            }
+            closeModal('reviewModal');
+        }
+
+        function toggleDetFavorite(btn) {
+            btn.classList.toggle('active');
+            if (btn.classList.contains('active')) {
+                btn.innerHTML = `<i class="fa-solid fa-heart"></i> Saved`;
+            } else {
+                btn.innerHTML = `<i class="fa-regular fa-heart"></i> Save`;
+            }
+        }
+
+        function shareProperty() {
+            if (navigator.share) {
+                navigator.share({ title: currentProp.title, url: window.location.href });
+            } else {
+                navigator.clipboard.writeText(window.location.href);
+                if (window.showSuccessPopup) {
+                    window.showSuccessPopup('Copied', 'Property link copied to clipboard!');
+                } else {
+                    alert('Property link copied to clipboard!');
+                }
+            }
+        }
+
+        // Lightbox
+        function updateLightboxUI() {
+            document.getElementById('lightboxImg').src = currentProp.photos[currentPhotoIndex];
+            document.getElementById('lbCounter').textContent = `${currentPhotoIndex + 1} / ${currentProp.photos.length}`;
+
+            const thumbContainer = document.getElementById('lbThumbnails');
+            let thumbsHtml = '';
+            currentProp.photos.forEach((photo, idx) => {
+                thumbsHtml += `<div class="new-thumb-item ${idx === currentPhotoIndex ? 'active' : ''}" onclick="openPhotoModal(${idx})"><img src="${photo}"></div>`;
+            });
+            thumbContainer.innerHTML = thumbsHtml;
+        }
+
+        function openPhotoModal(idx) {
+            currentPhotoIndex = idx;
+            updateLightboxUI();
+            document.getElementById('photoModal').classList.add('active');
+        }
+
+        function prevPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + currentProp.photos.length) % currentProp.photos.length;
+            updateLightboxUI();
+        }
+
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % currentProp.photos.length;
+            updateLightboxUI();
+        }
+
+        // Header Panel Actions
+        function toggleCategoryPanel() { history.back(); }
+        function openLocalityDropdown() { history.back(); }
+        function closeSearchPanel() { const p = document.getElementById('propSearchPanel'); if (p) p.classList.remove('active'); }
+
+        // Smooth scroll to section helper
+        function scrollToSection(secId) {
+            const sec = document.getElementById(secId);
+            if (sec) {
+                const yOffset = -140; // account for fixed header + subnav
+                const y = sec.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+
+        // Show sticky sub-nav bar ONLY after scrolling past the photo gallery grid
+        function updateSubnavVisibility() {
+            const galleryGrid = document.getElementById('detGalleryGrid');
+            const subnav = document.getElementById('detSubnavSticky');
+            if (!galleryGrid || !subnav) return;
+
+            const rect = galleryGrid.getBoundingClientRect();
+            // If the element is hidden (height is 0), don't show the sticky nav
+            if (rect.height === 0) {
+                subnav.classList.remove('visible');
+                return;
+            }
+
+            // When the bottom of the photo gallery grid scrolls past 100px from top
+            if (rect.bottom < 100) {
+                subnav.classList.add('visible');
+            } else {
+                subnav.classList.remove('visible');
+            }
+
+            // Highlight active tab based on current scroll position
+            const sections = [
+                { id: 'secOverview', btnIdx: 0 },
+                { id: 'secSpecs', btnIdx: 1 },
+                { id: 'secAmenities', btnIdx: 2 },
+                { id: 'secLocality', btnIdx: 3 },
+                { id: 'secSimilar', btnIdx: 4 }
+            ];
+
+            const navBtns = document.querySelectorAll('.det-subnav-item');
+            if (navBtns.length > 0) {
+                let currentActive = 0;
+                sections.forEach((secInfo, idx) => {
+                    const el = document.getElementById(secInfo.id);
+                    if (el) {
+                        const top = el.getBoundingClientRect().top;
+                        if (top <= 160) {
+                            currentActive = idx;
+                        }
+                    }
+                });
+                navBtns.forEach((btn, idx) => {
+                    if (idx === currentActive) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+        }
+
+        window.addEventListener('scroll', updateSubnavVisibility);
+        window.addEventListener('resize', updateSubnavVisibility);
+        document.addEventListener('DOMContentLoaded', updateSubnavVisibility);
+
+        function toggleMobileHeaderMenu(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('propMobileMenu');
+            if (menu) {
+                menu.classList.toggle('active');
+            }
+        }
+
+        function closeMobileHeaderMenu() {
+            const menu = document.getElementById('propMobileMenu');
+            if (menu) {
+                menu.classList.remove('active');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            const menu = document.getElementById('propMobileMenu');
+            const toggleBtn = document.getElementById('propMobileToggleBtn');
+            if (menu && menu.classList.contains('active')) {
+                if (!menu.contains(e.target) && (!toggleBtn || !toggleBtn.contains(e.target))) {
+                    menu.classList.remove('active');
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeModal('photoModal');
+                closeModal('priceBreakupModal');
+                closeModal('scheduleModal');
+                closeModal('virtualTourModal');
+                closeModal('reviewModal');
+                closeSearchPanel();
+                closeMobileHeaderMenu();
+            }
+        });
+    </script>
+</body>
+
+</html>

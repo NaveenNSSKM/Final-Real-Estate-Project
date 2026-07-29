@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Rental</title>
+    <!-- Preload massive hero image for instant loading -->
+    <link rel="preload" href="images/c.jpg" as="image">
+    <!-- FontAwesome for professional icons -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    <!-- Premium, Clean, and Beautiful Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<h1 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">Real Estate Property Search</h1>
+
+    <section class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-bg-text">BEYOND WALL</div>
+        <header class="header">
+            <div class="logo-container">
+                <img src="images/logo (1).png" alt="Property Rental Logo" width="150" height="40" style="object-fit: contain;">
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="location-selector">
+                    <button class="location-trigger" onclick="toggleLocationModal()">
+                        <span id="selectedLocation">Bengaluru</span>
+                        <svg class="chevron-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"></path></svg>
+                    </button>
+                
+                <div class="location-modal" id="locationModal">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                        <input type="text" placeholder="Search for city" aria-label="Search for city">
+                    </div>
+                    
+                    <h3 class="modal-title">Popular cities</h3>
+                    <div class="cities-grid">
+                        <button class="city-btn active"><div class="city-icon"><i class="fa-solid fa-city"></i></div> Bengaluru</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-building"></i></div> Mumbai</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-brands fa-fort-awesome"></i></div> Pune</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-vihara"></i></div> Chennai</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-bridge-water"></i></div> Kolkata</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-industry"></i></div> Ahmedabad</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-monument"></i></div> Delhi</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-building-user"></i></div> Noida</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-city"></i></div> Gurgaon</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-mosque"></i></div> Hyderabad</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-water"></i></div> Thane</button>
+                        <button class="city-btn"><div class="city-icon"><i class="fa-solid fa-tree-city"></i></div> Navi Mumbai</button>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <div class="footer-left">
+                            <span>All India</span>
+                            <span class="divider"></span>
+                            <span>International</span>
+                        </div>
+                        <a href="#" class="view-all">View all cities <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path></svg></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="hero-content">
+            <div class="search-widget reveal-up delay-100">
+                <div class="search-widget-bg"></div>
+                <div class="search-tabs desktop-tabs">
+                    <button class="tab-btn active">Residential Properties</button>
+                    <button class="tab-btn">New Launch</button>
+                    <button class="tab-btn">Commercial Properties</button>
+                    <button class="tab-btn">Plots/Lands</button>
+                </div>
+                
+                <div class="mobile-tabs-dropdown">
+                    <button class="mobile-dropdown-trigger" onclick="toggleMobileTabs()">
+                        <span id="selectedMobileTab">Residential Properties</span>
+                        <svg class="chevron-icon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"></path></svg>
+                    </button>
+                    <div class="mobile-dropdown-menu" id="mobileTabsMenu">
+                        <button class="mobile-tab-btn active">Residential Properties</button>
+                        <button class="mobile-tab-btn">New Launch</button>
+                        <button class="mobile-tab-btn">Commercial Properties</button>
+                        <button class="mobile-tab-btn">Plots/Lands</button>
+                    </div>
+                </div>
+                <div class="search-wrapper">
+                    <div class="search-input-container">
+                        <i class="fa-solid fa-magnifying-glass search-icon-main"></i>
+                        <input type="text" id="mainSearchInput" placeholder="Search for locality, landmark, project, or builder" autocomplete="off" aria-label="Search properties">
+                        <button class="search-action-btn">Search</button>
+                    </div>
+                    <div class="search-suggestions-dropdown" id="searchSuggestions">
+                        <!-- Suggestions will be injected here via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+     
+        </div>
+    </section>
+
+    <section class="top-picks-section">
+        <div class="top-picks-container">
+            <div class="top-picks-header reveal-up">
+                <h2>Housing's top picks</h2>
+                <p>Explore top living options with us</p>
+            </div>
+            
+            <div class="top-picks-content reveal-up delay-200">
+                <div class="top-picks-numbers">
+                    <button class="pick-number active" data-index="1" aria-label="Top Pick 1">
+                        <span class="num">01</span>
+                    </button>
+                    <button class="pick-number" data-index="2" aria-label="Top Pick 2">
+                        <span class="num">02</span>
+                    </button>
+                    <button class="pick-number" data-index="3" aria-label="Top Pick 3">
+                        <span class="num">03</span>
+                    </button>
+                </div>
+                
+                <div class="top-picks-display">
+                    <div class="top-pick-details-card active" id="details-card-1">
+                        <div class="details-header">
+                            <div class="brand-logo">
+                                <img loading="lazy" src="images/brand-1.avif" alt="Brand Logo" loading="lazy">
+                            </div>
+                            <div class="brand-info">
+                                <h4>G Square Housing</h4>
+                                <a href="#" aria-label="View Projects">View Projects</a>
+                            </div>
+                        </div>
+                        <h3 class="details-title">G Square Vrindavan</h3>
+                        <p class="details-location">Singaperumal Koil, Chennai</p>
+                        <div class="details-price">₹24.99 L - 2.03 Cr</div>
+                        <p class="details-type">Residential Plots</p>
+                        <button class="details-contact-btn">Contact</button>
+                    </div>
+
+                    <div class="top-pick-details-card" id="details-card-2">
+                        <div class="details-header">
+                            <div class="brand-logo">
+                                <img loading="lazy" src="images/brand-2.avif" onerror="this.src='images/logo (1).png'" alt="Brand Logo" loading="lazy">
+                            </div>
+                            <div class="brand-info">
+                                <h4>Prestige Estates</h4>
+                                <a href="#" aria-label="View Projects">View Projects</a>
+                            </div>
+                        </div>
+                        <h3 class="details-title">Prestige Bella Vista</h3>
+                        <p class="details-location">Porur, Chennai</p>
+                        <div class="details-price">₹85 L - 1.5 Cr</div>
+                        <p class="details-type">Luxury Apartments</p>
+                        <button class="details-contact-btn">Contact</button>
+                    </div>
+
+                    <div class="top-pick-details-card" id="details-card-3">
+                        <div class="details-header">
+                            <div class="brand-logo">
+                                <img loading="lazy" src="images/brand-3.avif" onerror="this.src='images/logo (1).png'" alt="Brand Logo" loading="lazy">
+                            </div>
+                            <div class="brand-info">
+                                <h4>Casagrand</h4>
+                                <a href="#" aria-label="View Projects">View Projects</a>
+                            </div>
+                        </div>
+                        <h3 class="details-title">Casagrand FirstCity</h3>
+                        <p class="details-location">Sholinganallur, Chennai</p>
+                        <div class="details-price">₹60 L - 1.2 Cr</div>
+                        <p class="details-type">Premium Apartments</p>
+                        <button class="details-contact-btn">Contact</button>
+                    </div>
+                    
+                    <div class="top-picks-image-container">
+                        <img loading="lazy" src="images/top-pick-1.png" alt="Top Pick 1" class="top-pick-img active" id="top-pick-1" loading="lazy">
+                        <img loading="lazy" src="images/top-pick-2.png" alt="Top Pick 2" class="top-pick-img" id="top-pick-2" loading="lazy">
+                        <img loading="lazy" src="images/top-pick-3.png" alt="Top Pick 3" class="top-pick-img" id="top-pick-3" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+   
+
+    <section class="recommended-section">
+        <div class="recommended-container">
+            <div class="recommended-header reveal-up">
+                <h2>Recommended Residential Properties in <span id="recCityName">Bengaluru</span></h2>
+                <p>Here are our top property recommendations in <span id="recCitySubtitle">Bengaluru</span></p>
+            </div>
+            
+            <div class="recommended-grid" id="recommendedGrid">
+                <!-- Cards will be dynamically injected via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <section class="research-insights-section">
+        <div class="research-insights-container">
+            <div class="research-header reveal-up">
+                <h2>Research and Insights</h2>
+                <p>Explore useful real estate insights</p>
+            </div>
+            <div class="insights-cards-grid">
+                <!-- Card 1 -->
+                <div class="insight-card reveal-up delay-100">
+                    <div class="card-bg-top" style="background: url('images/banner-4.jpg') center/cover no-repeat;"></div>
+                    <div class="card-content-bottom">
+                        <h3>Price Trends <i class="fa-solid fa-chevron-right"></i></h3>
+                        <p>Find property rates & price trends of top locations</p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="insight-card reveal-up delay-200">
+                    <div class="card-bg-top" style="background: url('images/city_insights_banner.png') center/cover no-repeat;"></div>
+                    <div class="card-content-bottom">
+                        <h3>City Insights <i class="fa-solid fa-chevron-right"></i></h3>
+                        <p>Get to know about top cities before you invest</p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="insight-card reveal-up delay-300">
+                    <div class="card-bg-top" style="background: url('images/housing_research_banner.png') center/cover no-repeat;"></div>
+                    <div class="card-content-bottom">
+                        <h3>Housing Research <i class="fa-solid fa-chevron-right"></i></h3>
+                        <p>Find reports on Indian residential market</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="new-launches-section reveal-up delay-100">
+        <div class="nl-container">
+            <div class="nl-header">
+                <div class="nl-header-text">
+                    <h2>New Launches</h2>
+                    <p>Here are the newly launched real estate projects of <span id="nlCityName" style="font-weight: 700; color: #7c3aed;">Bengaluru</span></p>
+                </div>
+                <button class="nl-explore-btn" onclick="exploreNewLaunches()">Explore All Projects</button>
+            </div>
+            
+            <div class="nl-carousel-wrapper">
+                <div class="nl-carousel" id="nlCarousel">
+                    <div class="nl-carousel-track" id="nlCarouselTrack">
+                        <!-- Original Cards -->
+                        <div class="nl-card">
+                            <div class="nl-card-img" style="background-image: url('images/banner-3.webp');"></div>
+                            <div class="nl-card-content">
+                                <h3>Keystone Lavish Builder Floor</h3>
+                                <p class="nl-location">Sector 49, Sohna Road, Gurgaon</p>
+                                <div class="nl-card-footer">
+                                    <div class="nl-price">₹ 3.75 Cr - 4.0 Cr</div>
+                                    <button class="nl-know-more">Know More</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="nl-card">
+                            <div class="nl-card-img" style="background-image: url('images/banner-4.jpg');"></div>
+                            <div class="nl-card-content">
+                                <h3>Paramount Luxury Floor 41</h3>
+                                <p class="nl-location">Mayfield Garden, Central Gurgaon, Gurgaon</p>
+                                <div class="nl-card-footer">
+                                    <div class="nl-price">₹ 2.7 Cr - 5.0 Cr</div>
+                                    <button class="nl-know-more">Know More</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="nl-card">
+                            <div class="nl-card-img" style="background-image: url('images/banner-5.jpg');"></div>
+                            <div class="nl-card-content">
+                                <h3>Paramount Luxury Floor 36</h3>
+                                <p class="nl-location">Sector 50, Central Gurgaon, Gurgaon</p>
+                                <div class="nl-card-footer">
+                                    <div class="nl-price">₹ 3.3 Cr - 4.2 Cr</div>
+                                    <button class="nl-know-more">Know More</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="nl-card">
+                            <div class="nl-card-img" style="background-image: url('images/c.jpg');"></div>
+                            <div class="nl-card-content">
+                                <h3>M3M Antalya Hills</h3>
+                                <p class="nl-location">Sector 79, New Gurgaon, Gurgaon</p>
+                                <div class="nl-card-footer">
+                                    <div class="nl-price">₹ 1.54 Cr - 2.07 Cr</div>
+                                    <button class="nl-know-more">Know More</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="nl-card">
+                            <div class="nl-card-img" style="background-image: url('images/c.jpg');"></div>
+                            <div class="nl-card-content">
+                                <h3>M3M Antalya Hills</h3>
+                                <p class="nl-location">Sector 79, New Gurgaon, Gurgaon</p>
+                                <div class="nl-card-footer">
+                                    <div class="nl-price">₹ 1.54 Cr - 2.07 Cr</div>
+                                    <button class="nl-know-more">Know More</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+     <section class="high-demand-section">
+        <div class="high-demand-container">
+            <div class="hd-header reveal-up">
+                <h2>High-demand projects to invest now</h2>
+                <p>Leading projects in high demand in <span id="hdCityName" style="font-weight: 700; color: #7c3aed;">Bengaluru</span></p>
+            </div>
+            <div class="hd-marquee-wrapper reveal-fade delay-200">
+                <!-- Top Marquee: Moves Left to Right -->
+                <div class="hd-marquee-track ltr-track" id="hdTrackLtr">
+                    <!-- Dynamically injected by JS -->
+                </div>
+
+                <!-- Bottom Marquee: Moves Right to Left -->
+                <div class="hd-marquee-track rtl-track" id="hdTrackRtl">
+                    <!-- Dynamically injected by JS -->
+                </div>
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="property-config-section">
+        <div class="pc-container">
+            <div class="pc-header reveal-up">
+                <h2>Property Configurations</h2>
+                <p>Explore homes that fit your space and lifestyle</p>
+            </div>
+            
+            <div class="config-accordion reveal-up delay-200">
+                <!-- Card 1 -->
+                <div class="config-card" style="background-image: url('images/banner-3.webp'); cursor: pointer;" onclick="navigateToConfig('1 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">1 BHK</div>
+                        <div class="config-details">
+                            <h3>1 BHK Luxury</h3>
+                            <p>Perfect for young professionals.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="config-card" style="background-image: url('images/banner-4.jpg'); cursor: pointer;" onclick="navigateToConfig('2 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">2 BHK</div>
+                        <div class="config-details">
+                            <h3>2 BHK Premium</h3>
+                            <p>Ideal for nuclear families.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="config-card" style="background-image: url('images/banner-5.jpg'); cursor: pointer;" onclick="navigateToConfig('3 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">3 BHK</div>
+                        <div class="config-details">
+                            <h3>3 BHK Spacious</h3>
+                            <p>Experience expansive living.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="config-card" style="background-image: url('images/c.jpg'); cursor: pointer;" onclick="navigateToConfig('4 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">4 BHK</div>
+                        <div class="config-details">
+                            <h3>4 BHK Grandeur</h3>
+                            <p>Unmatched luxury and space.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card 5 -->
+                <div class="config-card" style="background-image: url('images/banner-2.jpg'); cursor: pointer;" onclick="navigateToConfig('5 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">5 BHK</div>
+                        <div class="config-details">
+                            <h3>5 BHK Exclusive</h3>
+                            <p>For those who demand more.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="config-card" style="background-image: url('images/hero-bg.jpg'); cursor: pointer;" onclick="navigateToConfig('6 BHK')">
+                    <div class="config-overlay"></div>
+                    <div class="config-content">
+                        <div class="config-title-vertical">6 BHK</div>
+                        <div class="config-details">
+                            <h3>Villas & Mansions</h3>
+                            <p>The ultimate statement of lifestyle.</p>
+                            <span class="config-explore">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Modal -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content contact-modal-content">
+            <button class="close-modal-btn" onclick="closeContactModal()" aria-label="Close Contact Modal"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-header-visual">
+                <div class="icon-circle"><i class="fa-solid fa-headset"></i></div>
+            </div>
+            <h3 class="contact-modal-title">Let's Connect</h3>
+            <p class="contact-modal-subtitle">Leave your details and our property experts will reach out to you shortly.</p>
+            
+            <form class="contact-form">
+                <div class="input-group">
+                    <i class="fa-regular fa-user input-icon"></i>
+                    <input type="text" id="contactName" placeholder="Full Name" required aria-label="Full Name">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fa-solid fa-phone input-icon"></i>
+                    <input type="tel" id="contactPhone" placeholder="Mobile Number" required aria-label="Mobile Number">
+                </div>
+                
+                <div class="input-group">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input type="email" id="contactEmail" placeholder="Email Address" required aria-label="Email Address">
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="homeLoan" class="custom-checkbox" aria-label="Need Home Loan">
+                    <label for="homeLoan">I am interested in exploring Home Loan options</label>
+                </div>
+                
+                <button type="button" class="submit-contact-btn">
+                    Get Free Consultation <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase JS SDK & Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <script src="script.js" defer></script>
+    <script>
+        function navigateToConfig(bhkType) {
+            const citySpan = document.getElementById('selectedLocation');
+            const city = citySpan ? citySpan.textContent.trim() : 'Bengaluru';
+            window.location.href = 'properties.html?bhk=' + encodeURIComponent(bhkType) + '&city=' + encodeURIComponent(city);
+        }
+
+        // Global Search Redirection
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchBtn = document.querySelector('.search-action-btn');
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function() {
+                    const citySpan = document.getElementById('selectedLocation') || document.querySelector('.header-location span');
+                    const city = citySpan ? citySpan.textContent.trim() : 'Bengaluru';
+                    
+                    const activeTab = document.querySelector('.desktop-tabs .tab-btn.active');
+                    const category = activeTab ? activeTab.textContent.trim() : 'Residential Properties';
+                    
+                    const localityInput = document.getElementById('mainSearchInput');
+                    const locality = localityInput ? localityInput.value.trim() : '';
+                    
+                    const params = new URLSearchParams();
+                    params.append('city', city);
+                    params.append('category', category);
+                    if (locality) params.append('locality', locality);
+                    
+                    window.location.href = 'properties.html?' + params.toString();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

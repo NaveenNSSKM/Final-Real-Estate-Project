@@ -1,0 +1,4 @@
+id,full_name,phone,email,home_loan_interest,brand_name,project_title,location,price,status,created_at
+1,Naveen Kumar,9090909090,naveen@gmail.com,false,Godrej Properties,Godrej Splendour Township,"Whitefield, Bengaluru",₹60 L - 1.8 Cr,new,2026-07-29 11:04:09.143+00
+2,Kavin Kumar S,6786786789,kavin@gmail.com,true,Prestige Estates,Indiranagar 3 BHK Suite,"Indiranagar, Bengaluru","₹45,000/mo",new,2026-07-29 11:10:21.273+00
+3,subesh,3546354635,subesh@gmail.com,true,Sobha Developers,Sobha Neopolis Panathur,"Panathur ORR, Bengaluru",₹1.4 Cr - 2.8 Cr,new,2026-07-29 11:16:58.611+00

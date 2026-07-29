@@ -1,0 +1,19 @@
+id,property_id,pick_number,city,brand_name,brand_logo,title,location,price,property_type,image_url,created_at
+31,bg-nl-1,1,Bengaluru,Godrej Properties,images/brand-1.avif,Godrej Splendour Township,"Whitefield, Bengaluru",₹60 L - 1.8 Cr,New Launch Township,images/banner-2.jpg,2026-07-28 18:04:07.778782+00
+32,bg-res-2,2,Bengaluru,Prestige Estates,images/brand-2.avif,Indiranagar 3 BHK Suite,"Indiranagar, Bengaluru","₹45,000/mo",Luxury Apartment,images/banner-3.webp,2026-07-28 18:04:07.778782+00
+33,bg-nl-4,3,Bengaluru,Sobha Developers,images/brand-3.avif,Sobha Neopolis Panathur,"Panathur ORR, Bengaluru",₹1.4 Cr - 2.8 Cr,Greek High-Rise Township,images/top-pick-1.png,2026-07-28 18:04:07.778782+00
+34,mb-nl-1,1,Mumbai,Lodha Group,images/brand-1.avif,Lodha Crown Thane West,"Thane West, Mumbai",₹48.50 L - 85 L,Smart Apartment Township,images/banner-2.jpg,2026-07-28 18:04:07.778782+00
+35,mb-res-1,2,Mumbai,Bandra Prime Realty,images/brand-2.avif,Bandra Sea Facing Luxury,"Bandra West, Mumbai","₹1,85,000/mo",Sea Facing Flat,images/banner-3.webp,2026-07-28 18:04:07.778782+00
+36,mb-nl-2,3,Mumbai,Oberoi Realty,images/brand-3.avif,Oberoi Sky City Borivali,"Borivali East, Mumbai",₹2.8 Cr - 5.5 Cr,National Park View Tower,images/top-pick-3.png,2026-07-28 18:04:07.778782+00
+37,cn-res-1,1,Chennai,Anna Nagar Prime,images/brand-1.avif,Anna Nagar Luxury 3 BHK,"Anna Nagar West, Chennai","₹42,000/mo",Prime Apartment,images/modern-1.png,2026-07-28 18:04:07.778782+00
+38,cn-nl-1,2,Chennai,Casagrand Builder,images/brand-2.avif,Casagrand Flagship OMR,"Perungudi OMR, Chennai",₹75.00 L - 1.65 Cr,New Launch Township,images/banner-2.jpg,2026-07-28 18:04:07.778782+00
+39,cn-nl-5,3,Chennai,Prestige Estates,images/brand-3.avif,Prestige Clara Towers,"Guindy, Chennai",₹2.5 Cr - 4.8 Cr,Skyline Residences,images/modern-3.png,2026-07-28 18:04:07.778782+00
+40,pn-nl-1,1,Pune,VTP Realty,images/brand-1.avif,VTP Pegasus Kharadi Annex,"Kharadi Annex, Pune",₹68.00 L - 1.35 Cr,New Launch Township,images/top-pick-1.png,2026-07-28 18:04:07.778782+00
+41,pn-res-1,2,Pune,Hinjewadi Rentals,images/brand-2.avif,Hinjewadi IT Park Flat,"Hinjewadi, Pune","₹22,000/mo",Furnished 2 BHK,images/modern-3.png,2026-07-28 18:04:07.778782+00
+42,pn-nl-4,3,Pune,Panchshil Realty,images/brand-3.avif,Panchshil Towers Central,"Kharadi, Pune",₹1.8 Cr - 3.5 Cr,Twin Luxury Skyscraper,images/top-pick-2.png,2026-07-28 18:04:07.778782+00
+43,kl-nl-1,1,Kolkata,Merlin Group,images/brand-1.avif,Merlin Rise Sports City,"Rajarhat, Kolkata",₹42.00 L - 95 L,Sports Themed Township,images/banner-2.jpg,2026-07-28 18:04:07.778782+00
+44,kl-res-1,2,Kolkata,PS Group,images/brand-2.avif,PS Anassa EM Bypass,"EM Bypass, Kolkata",₹2.8 Cr - 5.2 Cr,Ultra Luxury High-Rise,images/modern-2.png,2026-07-28 18:04:07.778782+00
+45,kl-nl-3,3,Kolkata,Forum Group,images/brand-3.avif,Forum Atmosphere Science City,"EM Bypass, Kolkata",₹5.5 Cr - 12.0 Cr,Sky Bridge Twin Towers,images/banner-4.jpg,2026-07-28 18:04:07.778782+00
+46,ah-nl-1,1,Ahmedabad,Adani Realty,images/brand-1.avif,Adani Shantigram Golf Township,"SG Highway, Ahmedabad",₹55.00 L - 1.40 Cr,Golf Township,images/banner-2.jpg,2026-07-28 18:04:07.778782+00
+47,ah-res-1,2,Ahmedabad,Goyal & Co,images/brand-2.avif,Goyal Riviera Elegance,"Prahlad Nagar, Ahmedabad",₹88 L - 1.65 Cr,High-Rise 3 BHK,images/top-pick-3.png,2026-07-28 18:04:07.778782+00
+48,ah-nl-3,3,Ahmedabad,Sun Builders,images/brand-3.avif,Sun Westbank Sabarmati,"Ashram Road, Ahmedabad",₹1.1 Cr - 2.8 Cr,Riverfront Suite,images/banner-3.webp,2026-07-28 18:04:07.778782+00

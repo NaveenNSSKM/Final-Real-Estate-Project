@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Housing Rental</title>
+    <!-- FontAwesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Supabase SDK & Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabaseClient.js"></script>
+    <style>
+        :root {
+            --sidebar-width: 280px;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary-accent: #7c3aed;
+            --primary-hover: #6d28d9;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* SIDEBAR PANEL */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0f172a 0%, #172033 100%);
+            border-right: 1px solid var(--border-color);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 200;
+            padding: 24px 16px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 24px 12px;
+            border-bottom: 1px solid var(--border-color);
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .sidebar-brand img {
+            height: 36px;
+            object-fit: contain;
+        }
+
+        .sidebar-brand span {
+            font-size: 17px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 18px;
+            border-radius: 14px;
+            color: var(--text-sub);
+            font-weight: 600;
+            font-size: 14.5px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .sidebar-item:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .sidebar-item.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, #7c3aed, #6366f1);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .status-pill.unconfigured {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* MAIN RIGHT CONTENT */
+        .admin-main-area {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 32px;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-top-bar h1 {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .btn-action {
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-action:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .kpi-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .kpi-icon.purple { background: rgba(124, 58, 237, 0.15); color: #a78bfa; }
+        .kpi-icon.amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .kpi-icon.emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .kpi-icon.blue { background: rgba(37, 99, 235, 0.15); color: #60a5fa; }
+
+        .kpi-details h3 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .kpi-details p {
+            color: var(--text-sub);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .page-section { display: none; }
+        .page-section.active { display: block; }
+
+        .panel-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+        }
+
+        .panel-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .custom-table th {
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--text-sub);
+            padding: 14px 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .custom-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: middle;
+        }
+
+        .custom-table tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+        .admin-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .admin-modal.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 32px;
+            position: relative;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-fieldset {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .category-fieldset legend {
+            color: #a78bfa;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 0 10px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-row { display: flex; gap: 16px; }
+        .form-row .form-group { flex: 1; }
+
+        .thumb-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .thumb-card {
+            position: relative;
+            height: 80px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .thumb-card-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(239, 68, 68, 0.85);
+            color: white;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-picker-box {
+            border: 2px dashed rgba(124, 58, 237, 0.4);
+            background: rgba(124, 58, 237, 0.05);
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .image-picker-box:hover {
+            border-color: #a78bfa;
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .amenities-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .amenity-check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- LEFT SIDEBAR NAVIGATION PANEL -->
+    <aside class="admin-sidebar">
+        <div>
+            <a href="index.html" class="sidebar-brand">
+                <img src="images/logo (1).png" alt="Housing Logo">
+                <span>Housing Admin</span>
+            </a>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active" onclick="navToSection('dashboard')">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard Overview</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('visits')">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Scheduled Visits</span>
+                    <span class="sidebar-badge" id="badgeVisitCount">0</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('top-picks')">
+                    <i class="fa-solid fa-star"></i>
+                    <span>Top Picks Table</span>
+                    <span class="sidebar-badge" id="badgeTopPicksCount">0</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('properties')">
+                    <i class="fa-solid fa-building"></i>
+                    <span>All Properties</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('leads')">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Contact Leads</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('localities')">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>City Localities</span>
+                </li>
+                <li class="sidebar-item" onclick="navToSection('settings')" style="display: none !important;">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Supabase Setup</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer" style="display: none !important;">
+            <div class="status-pill" id="sidebarStatusPill">
+                <span class="status-dot"></span>
+                <span id="sidebarStatusText">Checking...</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT AREA -->
+    <main class="admin-main-area">
+        <!-- Top Bar Header -->
+        <div class="admin-top-bar">
+            <div>
+                <h1 id="pageHeading">Dashboard Overview</h1>
+                <p style="color: var(--text-sub); font-size: 14px; margin-top: 4px;" id="pageSubHeading">Monitor overall platform statistics and recent inquiries.</p>
+            </div>
+
+            <div style="display: flex; gap: 16px;">
+                <button class="btn-action btn-secondary" onclick="navToSection('settings')" style="display: none !important;">
+                    <i class="fa-solid fa-database"></i> Supabase Setup
+                </button>
+                <a href="index.html" class="btn-action">
+                    <i class="fa-solid fa-globe"></i> View Website
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fa-solid fa-building"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpiPropertiesCount">0</h3>
+                    <p>Total Properties</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon amber"><i class="fa-solid fa-star"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpiTopPicksCount">0</h3>
+                    <p>Active Top Picks</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon emerald"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpiVisitsCount">0</h3>
+                    <p>Scheduled Visits</p>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-user-tag"></i></div>
+                <div class="kpi-details">
+                    <h3 id="kpiLeadsCount">0</h3>
+                    <p>Contact Leads</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE: CITY & LOCALITIES -->
+        <section class="page-section" id="sec-city-localities">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <div>
+                        <h2><i class="fa-solid fa-map-location-dot" style="color: #60a5fa; margin-right: 8px;"></i> City & Localities</h2>
+                        <p style="color: var(--text-sub); font-size: 13.5px; margin-top: 4px;">Manage the list of cities and localities.</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>City</th>
+                                <th>Locality</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCityLocalitiesTbody"></tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination Controls -->
+                <div id="cityLocPagination" style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px;">
+                    <button class="btn-action btn-secondary" id="btnPrevCityLoc" onclick="changeCityLocPage(-1)" style="padding: 6px 12px; font-size: 12px;">Previous</button>
+                    <span id="lblCityLocPage" style="font-size: 13px; font-weight: 600;">Page 1</span>
+                    <button class="btn-action btn-secondary" id="btnNextCityLoc" onclick="changeCityLocPage(1)" style="padding: 6px 12px; font-size: 12px;">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 1: DASHBOARD OVERVIEW -->
+        <section class="page-section active" id="sec-dashboard">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <h2><i class="fa-solid fa-clock-rotate-left" style="color: #a78bfa; margin-right: 8px;"></i> Recent Site Visit Bookings</h2>
+                    <button class="btn-action btn-secondary" onclick="navToSection('visits')">View All Visits</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Client Details</th>
+                                <th>Agent Details</th>
+                                <th>Property Title</th>
+                                <th>Date & Time Slot</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardVisitsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: SCHEDULED VISITS -->
+        <section class="page-section" id="sec-visits">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <div>
+                        <h2><i class="fa-solid fa-calendar-days" style="color: #34d399; margin-right: 8px;"></i> Client Site Visit Bookings</h2>
+                        <p style="color: var(--text-sub); font-size: 13.5px; margin-top: 4px;">Requests submitted from the Schedule Visit modal capturing Client Name and Mobile Phone Number.</p>
+                    </div>
+                    <input type="text" id="visitSearch" class="form-control" placeholder="Search by Name or Phone..." style="max-width: 280px;" oninput="renderVisitsTable()">
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Client Name & Phone</th>
+                                <th>Agent Details</th>
+                                <th>Property Title</th>
+                                <th>Visit Date & Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visitsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: DEDICATED TOP PICKS TABLE -->
+        <section class="page-section" id="sec-top-picks">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <div>
+                        <h2><i class="fa-solid fa-star" style="color: #fbbf24; margin-right: 8px;"></i> Dedicated Supabase `top_picks` Table</h2>
+                        <p style="color: var(--text-sub); font-size: 13.5px; margin-top: 4px;">Manage separate homepage featured projects table directly in Supabase with Logo & Image file upload support.</p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <select id="topPickCitySelect" class="form-control" style="width: auto; font-weight: 700; background: #0f172a;" onchange="loadTopPicksData()">
+                            <option value="All" selected>All Cities</option>
+                        </select>
+                        <button class="btn-action" onclick="openAddTopPickModal()">
+                            <i class="fa-solid fa-plus"></i> Add New Top Pick
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Pick #</th>
+                                <th>City</th>
+                                <th>Brand Logo & Name</th>
+                                <th>Project Title</th>
+                                <th>Location</th>
+                                <th>Price Range</th>
+                                <th>Property Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topPicksTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: ALL PROPERTIES MANAGER (EXHAUSTIVE FIELDS COVERAGE) -->
+        <section class="page-section" id="sec-properties">
+            <div class="panel-box">
+                <div class="panel-header-row" style="flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h2><i class="fa-solid fa-building" style="color: #60a5fa; margin-right: 8px;"></i> All Property Listings</h2>
+                        <p style="color: var(--text-sub); font-size: 13.5px; margin-top: 4px;">Exhaustive Property Manager with 100% complete field coverage.</p>
+                    </div>
+                    <button class="btn-action" onclick="openAddPropModal()">
+                        <i class="fa-solid fa-plus"></i> Add New Property
+                    </button>
+                </div>
+
+                <!-- SEARCH & FILTER BAR -->
+                <div id="propFilterBar" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center;">
+                    <div style="position: relative; flex: 1; min-width: 200px;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-sub); pointer-events: none;"></i>
+                        <input type="text" id="propSearchInput" class="form-control" placeholder="Search by title, location, owner name..." style="padding-left: 36px;" oninput="renderPropertiesTable()">
+                    </div>
+                    <select id="propCityFilter" class="form-control" style="width: auto; min-width: 140px; background: #0f172a; font-weight: 700;" onchange="renderPropertiesTable()">
+                        <option value="">🌆 All Cities</option>
+                    </select>
+                    <select id="propCategoryFilter" class="form-control" style="width: auto; min-width: 175px; background: #0f172a; font-weight: 700;" onchange="renderPropertiesTable()">
+                        <option value="">🏷️ All Categories</option>
+                        <option value="Residential Properties">Residential Properties</option>
+                        <option value="New Launch">New Launch</option>
+                        <option value="Commercial Properties">Commercial Properties</option>
+                        <option value="Plots/Lands">Plots / Lands</option>
+                        <option value="High Demand">High Demand</option>
+                    </select>
+                    <select id="propStatusFilter" class="form-control" style="width: auto; min-width: 155px; background: #0f172a; font-weight: 700;" onchange="renderPropertiesTable()">
+                        <option value="">📌 All Status</option>
+                        <option value="Ready to Move">Ready to Move</option>
+                        <option value="Under Construction">Under Construction</option>
+                        <option value="Launching Soon">Launching Soon</option>
+                    </select>
+                    <button class="btn-action btn-secondary" onclick="clearPropFilters()" style="white-space: nowrap;">
+                        <i class="fa-solid fa-rotate-left"></i> Clear
+                    </button>
+                    <span id="propFilterCount" style="font-size: 12.5px; color: var(--text-sub); white-space: nowrap;"></span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Property Title</th>
+                                <th>Category & Type</th>
+                                <th>Location & City</th>
+                                <th>Rent / Deposit</th>
+                                <th>Agent Contact</th>
+                                <th>Status / Badges</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="propertiesTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: CONTACT LEADS -->
+        <section class="page-section" id="sec-leads">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <h2><i class="fa-solid fa-headset" style="color: #a78bfa; margin-right: 8px;"></i> Consultation Inquiries ("Let's Connect")</h2>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Client Name</th>
+                                <th>Contact Info</th>
+                                <th>Property Interested In</th>
+                                <th>Home Loan</th>
+                                <th>Date Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leadsTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 6: CITY LOCALITIES -->
+        <section class="page-section" id="sec-localities">
+            <div class="panel-box">
+                <div class="panel-header-row">
+                    <h2><i class="fa-solid fa-map-location-dot" style="color: #34d399; margin-right: 8px;"></i> City Localities <span id="locsCount" style="font-size: 14px; color: var(--text-sub); font-weight: normal; margin-left: 8px;"></span></h2>
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <select id="localityCityFilter" class="form-control" style="min-width: 160px; padding: 10px;" onchange="renderLocalitiesTable()">
+                            <option value="">🌆 All Cities</option>
+                        </select>
+                        <input type="text" id="localitySearchInput" class="form-control" placeholder="Search City or Locality..." style="max-width: 280px;" oninput="renderLocalitiesTable()">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>City</th>
+                                <th>Locality</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="localitiesTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 7: SUPABASE SETUP -->
+        <section class="page-section" id="sec-settings">
+            <div class="panel-box" style="max-width: 680px;">
+                <h2 style="margin-bottom: 12px;"><i class="fa-solid fa-database" style="color: #7c3aed; margin-right: 8px;"></i> Supabase Database Credentials</h2>
+                <form onsubmit="handleSaveSupabaseConfig(event)">
+                    <div class="form-group">
+                        <label>Supabase Project URL *</label>
+                        <input type="url" id="inputSbUrl" class="form-control" placeholder="https://your-project.supabase.co" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Supabase Anon Public Key *</label>
+                        <input type="text" id="inputSbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsIn..." required>
+                    </div>
+                    <button type="submit" class="btn-action" style="width: 100%; justify-content: center; padding: 14px; margin-top: 16px;">
+                        Save & Connect Supabase
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: ADD / EDIT TOP PICK -->
+    <div class="admin-modal" id="topPickModal">
+        <div class="modal-box">
+            <button class="modal-close-btn" onclick="closeAdminModal('topPickModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="tpModalTitle" style="margin-bottom: 20px; font-size: 20px;">Add New Top Pick</h3>
+            <form onsubmit="handleSaveTopPickSubmit(event)">
+                <input type="hidden" id="editTpId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City *</label>
+                        <select id="editTpCity" class="form-control" required style="font-weight: 700;">
+                            <option value="">Select City</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pick Order # (1, 2, 3...) *</label>
+                        <input type="number" id="editTpPickNum" class="form-control" required min="1" max="10" value="1">
+                    </div>
+                </div>
+
+                <!-- Builder Logo Upload / URL -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-copyright"></i> Builder / Brand Logo Upload Method</legend>
+                    <div class="image-picker-box" onclick="document.getElementById('editTpLogoFile').click()">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: #a78bfa; margin-bottom: 6px;"></i>
+                        <div style="font-weight: 700; font-size: 13.5px;">Click to Select & Upload Builder Logo File</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub); margin-top: 4px;">Supports PNG, JPG, SVG, WEBP files</div>
+                        <input type="file" id="editTpLogoFile" accept="image/*" style="display: none;" onchange="handleLogoFileSelect(event)">
+                    </div>
+
+                    <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
+                        <label>Or Paste Logo URL / Path:</label>
+                        <input type="text" id="editTpBrandLogo" class="form-control" placeholder="images/brand-1.avif or https://..." oninput="updateLogoPreview(this.value)">
+                    </div>
+
+                    <div id="previewLogoContainer" style="display: flex; align-items: center; gap: 12px; margin-top: 10px;">
+                        <span style="font-size: 12px; color: var(--text-sub); font-weight: 700;">Logo Preview:</span>
+                        <img id="previewTpLogo" src="images/brand-1.avif" style="height: 36px; background: rgba(255,255,255,0.1); padding: 4px; border-radius: 8px;" onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Brand Name *</label>
+                    <input type="text" id="editTpBrandName" class="form-control" required placeholder="e.g. G Square Housing">
+                </div>
+
+                <div class="form-group">
+                    <label>Project Title *</label>
+                    <input type="text" id="editTpTitle" class="form-control" required placeholder="e.g. G Square Vrindavan">
+                </div>
+
+                <div class="form-group">
+                    <label>Location *</label>
+                    <input type="text" id="editTpLocation" class="form-control" required placeholder="e.g. Singaperumal Koil, Chennai">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price Range *</label>
+                        <input type="text" id="editTpPrice" class="form-control" required placeholder="e.g. ₹24.99 L - 2.03 Cr">
+                    </div>
+                    <div class="form-group">
+                        <label>Property Type *</label>
+                        <input type="text" id="editTpType" class="form-control" required placeholder="e.g. Residential Plots">
+                    </div>
+                </div>
+
+                <!-- Featured Image Upload / URL -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-image"></i> Featured Project Image Upload Method</legend>
+                    <div class="image-picker-box" onclick="document.getElementById('editTpImageFile').click()">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: #34d399; margin-bottom: 6px;"></i>
+                        <div style="font-weight: 700; font-size: 13.5px;">Click to Select & Upload Top Pick Image File</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub); margin-top: 4px;">Supports JPG, PNG, WEBP files</div>
+                        <input type="file" id="editTpImageFile" accept="image/*" style="display: none;" onchange="handleTopPickImageFileSelect(event)">
+                    </div>
+
+                    <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
+                        <label>Or Paste Image URL / Path *</label>
+                        <input type="text" id="editTpImageUrl" class="form-control" required placeholder="images/top-pick-1.png or https://..." oninput="updateTopPickImagePreview(this.value)">
+                    </div>
+
+                    <div id="previewTpImageContainer" style="margin-top: 10px;">
+                        <img id="previewTpImage" src="images/top-pick-1.png" style="height: 120px; width: 100%; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-color);" onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-action" style="width: 100%; justify-content: center; margin-top: 12px; padding: 14px;">
+                    Save Top Pick to Supabase Table
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD / EDIT PROPERTY (COMPREHENSIVE ZERO-MISSING-SECTIONS FORM) -->
+    <div class="admin-modal" id="propModal">
+        <div class="modal-box">
+            <button class="modal-close-btn" onclick="closeAdminModal('propModal')"><i class="fa-solid fa-xmark"></i></button>
+            <h3 id="propModalTitle" style="margin-bottom: 20px; font-size: 20px;">Add New Property</h3>
+            <form onsubmit="handleSavePropertySubmit(event)">
+                <input type="hidden" id="editPropId">
+
+                <!-- SECTION 1: BASIC OVERVIEW & LOCATION -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-house"></i> 1. Basic Overview & Location</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Property Category *</label>
+                            <select id="editCategory" class="form-control" style="font-weight: 700; color: #a78bfa;" onchange="onCategoryChange(this.value)">
+                                <option value="Residential Properties">Residential Properties</option>
+                                <option value="New Launch">New Launch</option>
+                                <option value="Commercial Properties">Commercial Properties</option>
+                                <option value="Plots/Lands">Plots / Lands</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Property Type *</label>
+                            <select id="editPropertyType" class="form-control">
+                                <option>Apartment</option>
+                                <option>Independent House</option>
+                                <option>Villa</option>
+                                <option>Builder Floor</option>
+                                <option>Commercial Office</option>
+                                <option>Retail Shop</option>
+                                <option>Villa Plot</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Property Title *</label>
+                        <input type="text" id="editTitle" class="form-control" required placeholder="e.g. 2 BHK Flat for rent in HSR Layout">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Property Description</label>
+                        <textarea id="editDescription" class="form-control" rows="3" placeholder="Describe key features, lighting, ventilations, nearby landmarks..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City *</label>
+                            <select id="editCity" class="form-control" required onchange="populateAdminLocalityOptions()">
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Locality *</label>
+                            <select id="editLocality" class="form-control" required>
+                                <option value="">Select Locality</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Address / Location *</label>
+                            <input type="text" id="editLocation" class="form-control" required placeholder="e.g. Sector 2, HSR Layout, Bengaluru">
+                        </div>
+                        <div class="form-group">
+                            <label>Distance from City Hub / Techpark</label>
+                            <input type="text" id="editDistance" class="form-control" placeholder="e.g. 1.80 km away">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: PRICING & AVAILABILITY STATUS -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-indian-rupee-sign"></i> 2. Financial Pricing & Status</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Monthly Rent / Total Price *</label>
+                            <input type="text" id="editRent" class="form-control" required placeholder="e.g. ₹24,500 or ₹60 L - 1.8 Cr">
+                        </div>
+                        <div class="form-group">
+                            <label>Security Deposit</label>
+                            <input type="text" id="editDeposit" class="form-control" placeholder="e.g. ₹1,00,000">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Monthly Maintenance Fee</label>
+                            <input type="text" id="editMaint" class="form-control" placeholder="e.g. ₹1,500">
+                        </div>
+                        <div class="form-group">
+                            <label>Availability Status / Timeline * (From Filters)</label>
+                            <select id="editStatus" class="form-control" style="font-weight: 700;">
+                                <option>Immediately</option>
+                                <option>Within a week</option>
+                                <option>Within 15 days</option>
+                                <option>Within a month</option>
+                                <option>After a month</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: LAYOUT, DIMENSIONS & TENANT PREFERENCES -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-ruler-combined"></i> 3. Layout, Dimensions & Preferences</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Super Built-up Area *</label>
+                            <input type="text" id="editArea" class="form-control" required placeholder="e.g. 1,150 sq.ft">
+                        </div>
+                        <div class="form-group">
+                            <label>Carpet Area</label>
+                            <input type="text" id="editCarpet" class="form-control" placeholder="e.g. 980 sq.ft">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bedrooms / BHK</label>
+                            <input type="text" id="editBeds" class="form-control" placeholder="e.g. 2 Bedrooms">
+                        </div>
+                        <div class="form-group">
+                            <label>Bathrooms</label>
+                            <input type="text" id="editBaths" class="form-control" placeholder="e.g. 2 Bathrooms">
+                        </div>
+                        <div class="form-group">
+                            <label>Balconies</label>
+                            <input type="text" id="editBalconies" class="form-control" placeholder="e.g. 2 Balconies">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Floor Number & Total Floors</label>
+                            <input type="text" id="editFloorNumber" class="form-control" placeholder="e.g. 3rd of 8 Floors">
+                        </div>
+                        <div class="form-group">
+                            <label>Facing Direction</label>
+                            <select id="editFacingDirection" class="form-control">
+                                <option>East Facing</option>
+                                <option>North Facing</option>
+                                <option>North-East Facing</option>
+                                <option>West Facing</option>
+                                <option>South Facing</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Furnishing Status</label>
+                            <select id="editFurnishing" class="form-control">
+                                <option>Semi-furnished</option>
+                                <option>Fully furnished</option>
+                                <option>Un-furnished</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Parking Type</label>
+                            <select id="editParkingType" class="form-control">
+                                <option>Covered Car Parking</option>
+                                <option>Open Car Parking</option>
+                                <option>Covered Bike Parking</option>
+                                <option>None</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tenant Preference</label>
+                            <select id="editTenantPreference" class="form-control">
+                                <option>Family or Bachelors</option>
+                                <option>Family Only</option>
+                                <option>Bachelors Only</option>
+                                <option>Company Lease</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: CATEGORY SPECIFIC FIELDS -->
+                <div class="category-fieldset" id="catFieldsResidential">
+                    <legend><i class="fa-solid fa-couch"></i> Category: Residential Furnishing Items</legend>
+                    <div class="form-group">
+                        <label>Furnishing Items Included (Comma separated)</label>
+                        <input type="text" id="editFurnishingItems" class="form-control" placeholder="e.g. Sofa, King Bed, Modular Kitchen, Wardrobes, AC, TV, Refrigerator">
+                    </div>
+                </div>
+
+                <div class="category-fieldset" id="catFieldsNewLaunch" style="display: none;">
+                    <legend><i class="fa-solid fa-rocket"></i> Category: New Launch Project Details</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Possession Date / Completion Year</label>
+                            <input type="text" id="editPossessionDate" class="form-control" placeholder="e.g. Dec 2027">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Units & Towers</label>
+                            <input type="text" id="editTotalUnits" class="form-control" placeholder="e.g. 1,160 Units (9 Towers)">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Available Unit Configurations</label>
+                            <input type="text" id="editUnitConfigs" class="form-control" placeholder="e.g. 1 BHK, 2 BHK, 3 BHK Premium">
+                        </div>
+                        <div class="form-group">
+                            <label>Construction Status</label>
+                            <select id="editConstructionStatus" class="form-control">
+                                <option>Under Construction</option>
+                                <option>Launching Soon / Pre-Launch</option>
+                                <option>Ready to Move</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>RERA Project Registration ID</label>
+                        <input type="text" id="editReraId" class="form-control" placeholder="e.g. PRM/KA/RERA/1251/304/PR/220520/004900">
+                    </div>
+                </div>
+
+                <div class="category-fieldset" id="catFieldsCommercial" style="display: none;">
+                    <legend><i class="fa-solid fa-briefcase"></i> Category: Commercial Property Details</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Commercial Space Type * (From Filters)</label>
+                            <select id="editCommercialType" class="form-control" style="font-weight: 700;">
+                                <option>Ready to use Office Space</option>
+                                <option>Bare Shell Office Space</option>
+                                <option>Shop</option>
+                                <option>Showroom</option>
+                                <option>Commercial Plot</option>
+                                <option>Warehouse</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lease Term / Lock-in Period</label>
+                            <input type="text" id="editLeaseTerm" class="form-control" placeholder="e.g. 3 Years Lock-in">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="editPantryAvailable"> Dedicated Pantry / Cafeteria Available
+                        </label>
+                    </div>
+                </div>
+
+                <div class="category-fieldset" id="catFieldsPlots" style="display: none;">
+                    <legend><i class="fa-solid fa-vector-square"></i> Category: Plot & Land Specs</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Plot / Land Type *</label>
+                            <select id="editPlotType" class="form-control" style="font-weight: 700;">
+                                <option>Residential Plot / Layout</option>
+                                <option>Commercial Plot / Land</option>
+                                <option>Agricultural / Farm Land</option>
+                                <option>Industrial Plot / Land</option>
+                                <option>Institutional Land</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Plot Dimensions (Length x Width)</label>
+                            <input type="text" id="editPlotDimensions" class="form-control" placeholder="e.g. 30 x 40 ft, 40 x 60 ft">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Road Width in Front of Plot</label>
+                            <input type="text" id="editRoadWidth" class="form-control" placeholder="e.g. 40 Feet Blacktop Road">
+                        </div>
+                        <div class="form-group">
+                            <label>Approval & Layout Status</label>
+                            <select id="editApprovalType" class="form-control">
+                                <option>CMDA & RERA Approved</option>
+                                <option>DTCP Approved</option>
+                                <option>BDA / BBMP Approved</option>
+                                <option>HMDA Approved</option>
+                                <option>Freehold Land</option>
+                                <option>Gated Community Layout</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 10px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                            <input type="checkbox" id="editBoundaryWall"> Gated Boundary Wall Constructed
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                            <input type="checkbox" id="editCornerPlot"> Corner Plot / Dual Road Facing
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600;">
+                            <input type="checkbox" id="editWaterElectricity"> Water & Electricity Connected
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SECTION 5: PROXIMITY & NEARBY LANDMARKS -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-location-crosshairs"></i> 5. Proximity & Nearby Landmarks</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nearest Metro / Bus Stand</label>
+                            <input type="text" id="editNearMetro" class="form-control" placeholder="e.g. Silk Board Metro (2.1 km)">
+                        </div>
+                        <div class="form-group">
+                            <label>Nearest Tech Parks / Hubs</label>
+                            <input type="text" id="editNearTechpark" class="form-control" placeholder="e.g. EcoSpace Business Park (3.0 km)">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nearest Schools / Colleges</label>
+                            <input type="text" id="editNearSchool" class="form-control" placeholder="e.g. National Public School (0.8 km)">
+                        </div>
+                        <div class="form-group">
+                            <label>Nearest Hospitals</label>
+                            <input type="text" id="editNearHospital" class="form-control" placeholder="e.g. Narayana Health (1.5 km)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 6: MEDIA, FLOOR PLAN & VIRTUAL TOUR -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-photo-film"></i> 6. Media, Floor Plan & Virtual Tour</legend>
+                    
+                    <!-- Property Photos Upload -->
+                    <div class="image-picker-box" onclick="document.getElementById('editPropPhotosFiles').click()">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 28px; color: #a78bfa; margin-bottom: 8px;"></i>
+                        <div style="font-weight: 700; font-size: 14px;">Click to Upload Multiple Property Photos</div>
+                        <div style="font-size: 12px; color: var(--text-sub); margin-top: 4px;">Choose 1 or more images simultaneously</div>
+                        <input type="file" id="editPropPhotosFiles" multiple accept="image/*" style="display: none;" onchange="handleMultiplePropFilesSelect(event)">
+                    </div>
+
+                    <div style="margin-top: 12px;">
+                        <label style="font-size: 12px; color: var(--text-sub); font-weight: 700;">Uploaded Photos Preview Grid:</label>
+                        <div class="thumb-preview-grid" id="propPhotosThumbGrid"></div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 16px;">
+                        <div class="form-group">
+                            <label>Floor Plan Layout Image URL / File</label>
+                            <input type="text" id="editFloorPlanImg" class="form-control" placeholder="images/hero-bg.jpg or https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>360 Virtual Tour / Video URL</label>
+                            <input type="text" id="editVirtualTourUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 7: AGENT / BUILDER DETAILS -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-user-shield"></i> 7. Agent / Owner Contact Information</legend>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Agent / Owner Full Name *</label>
+                            <input type="text" id="editOwnerName" class="form-control" required placeholder="e.g. Ramesh Kumar">
+                        </div>
+                        <div class="form-group">
+                            <label>Listed By / Contact Role * (From Filters)</label>
+                            <select id="editOwnerType" class="form-control" style="font-weight: 700;">
+                                <option value="Owner">Owner</option>
+                                <option value="Agent">Agent</option>
+                                <option value="Featured Agents">Featured Agents</option>
+                                <option value="Verified Builder">Verified Builder</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Phone Number *</label>
+                            <input type="text" id="editOwnerPhone" class="form-control" required placeholder="e.g. +91 97312 88490">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp Number (Digits only)</label>
+                            <input type="text" id="editOwnerWhatsapp" class="form-control" placeholder="e.g. 919731288490">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="editOwnerEmail" class="form-control" placeholder="e.g. agent@realty.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Agency / Company Name</label>
+                            <input type="text" id="editAgentCompany" class="form-control" placeholder="e.g. HSR Homes & Properties">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 8: AMENITIES & FEATURE BADGES -->
+                <div class="category-fieldset">
+                    <legend><i class="fa-solid fa-list-check"></i> 8. Amenities & Feature Badges</legend>
+                    
+                    <label style="font-size: 13px; font-weight: 700; color: var(--text-sub);">Select Amenities Included:</label>
+                    <div class="amenities-checkbox-grid" id="amenitiesCheckGrid">
+                        <label class="amenity-check-item"><input type="checkbox" value="Covered Parking"> Covered Parking</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Lift / Elevator"> Lift / Elevator</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="24/7 Security"> 24/7 Security</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Power Backup"> Power Backup</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Fitness Gym"> Fitness Gym</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Swimming Pool"> Swimming Pool</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Garden / Park"> Garden / Park</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Gas Pipeline"> Gas Pipeline</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Water Supply"> Water Supply</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Clubhouse"> Clubhouse</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Intercom"> Intercom</label>
+                        <label class="amenity-check-item"><input type="checkbox" value="Wi-Fi Internet"> Wi-Fi Internet</label>
+                    </div>
+
+                    <div style="display: flex; gap: 18px; margin-top: 20px; flex-wrap: wrap; background: rgba(255,255,255,0.04); padding: 14px; border-radius: 12px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #a78bfa;">
+                            <input type="checkbox" id="editIsNewLaunch"> 🚀 New Launch Project
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700;">
+                            <input type="checkbox" id="editIsRecommended"> 👍 Recommended Residential
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #fbbf24;">
+                            <input type="checkbox" id="editIsHighDemand"> 🔥 High Demand Marquee
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700;">
+                            <input type="checkbox" id="editIsTopPick"> ⭐ Feature in Top Picks
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-action" style="width: 100%; justify-content: center; margin-top: 12px; padding: 16px; font-size: 15px;">
+                    Save Complete Property Record to Supabase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC FOR ADMIN PANEL & EXHAUSTIVE PROPERTY FORM -->
+    <script>
+        let dbProperties = [];
+        let dbVisits = [];
+        let dbTopPicks = [];
+        let dbLeads = [];
+        let dbAdminLocalities = [];
+
+        let currentPropPhotosList = [];
+
+        let cityLocalities = {};
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            updateSidebarStatus();
+            await initAdminCityLocalities();
+            await reloadAllData();
+        });
+
+        async function initAdminCityLocalities() {
+            if (window.HousingSupabase && window.HousingSupabase.getCityLocalities) {
+                const dynamicLocalities = await window.HousingSupabase.getCityLocalities();
+                if (Object.keys(dynamicLocalities).length > 0) {
+                    cityLocalities = dynamicLocalities;
+                    const cities = Object.keys(cityLocalities);
+                    
+                    const populateCitySelect = (selectId, includeAllOption = false) => {
+                        const select = document.getElementById(selectId);
+                        if (!select) return;
+                        let html = '';
+                        if (includeAllOption) {
+                            html += '<option value="All" selected>All Cities</option>';
+                        } else if (selectId === 'propCityFilter' || selectId === 'localityCityFilter') {
+                            html += '<option value="">🌆 All Cities</option>';
+                        } else {
+                            html += '<option value="">Select City</option>';
+                        }
+                        cities.forEach(city => {
+                            html += `<option value="${city}">${city}</option>`;
+                        });
+                        select.innerHTML = html;
+                    };
+                    
+                    populateCitySelect('topPickCitySelect', true);
+                    populateCitySelect('propCityFilter', false);
+                    populateCitySelect('localityCityFilter', false);
+                    populateCitySelect('editTpCity', false);
+                    populateCitySelect('editCity', false);
+                }
+            }
+        }
+        
+        function populateAdminLocalityOptions(selectedLocality = '') {
+            const city = document.getElementById('editCity').value;
+            const localitySelect = document.getElementById('editLocality');
+            if (!localitySelect) return;
+            
+            let html = '<option value="">Select Locality</option>';
+            if (city && cityLocalities[city]) {
+                cityLocalities[city].forEach(loc => {
+                    const isSelected = loc === selectedLocality ? 'selected' : '';
+                    html += `<option value="${loc}" ${isSelected}>${loc}</option>`;
+                });
+            }
+            localitySelect.innerHTML = html;
+        }
+
+        function updateSidebarStatus() {
+            const pill = document.getElementById('sidebarStatusPill');
+            const txt = document.getElementById('sidebarStatusText');
+            if (window.HousingSupabase && window.HousingSupabase.isConfigured()) {
+                pill.className = 'status-pill';
+                txt.textContent = 'Connected to Supabase';
+            } else {
+                pill.className = 'status-pill unconfigured';
+                txt.textContent = 'Setup Supabase Keys';
+            }
+        }
+
+        let adminAllCityLocalities = [];
+        let adminCityLocCurrentPage = 1;
+        const adminCityLocItemsPerPage = 10;
+
+        async function loadAdminCityLocalities() {
+            if (!window.HousingSupabase || !window.HousingSupabase.getAdminCityLocalities) return;
+            const data = await window.HousingSupabase.getAdminCityLocalities();
+            adminAllCityLocalities = data || [];
+            adminCityLocCurrentPage = 1;
+            renderAdminCityLocalitiesTable();
+        }
+
+        function renderAdminCityLocalitiesTable() {
+            const tbody = document.getElementById('adminCityLocalitiesTbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            if (adminAllCityLocalities.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 32px;">No localities found.</td></tr>';
+                document.getElementById('cityLocPagination').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('cityLocPagination').style.display = 'flex';
+            
+            const totalPages = Math.ceil(adminAllCityLocalities.length / adminCityLocItemsPerPage) || 1;
+            if (adminCityLocCurrentPage < 1) adminCityLocCurrentPage = 1;
+            if (adminCityLocCurrentPage > totalPages) adminCityLocCurrentPage = totalPages;
+            
+            document.getElementById('lblCityLocPage').textContent = `Page ${adminCityLocCurrentPage} of ${totalPages}`;
+            document.getElementById('btnPrevCityLoc').disabled = adminCityLocCurrentPage === 1;
+            document.getElementById('btnNextCityLoc').disabled = adminCityLocCurrentPage === totalPages;
+
+            const startIndex = (adminCityLocCurrentPage - 1) * adminCityLocItemsPerPage;
+            const pageData = adminAllCityLocalities.slice(startIndex, startIndex + adminCityLocItemsPerPage);
+
+            pageData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.id}</td>
+                    <td style="font-weight: 700; color: white;">${item.city}</td>
+                    <td>${item.locality}</td>
+                    <td><span style="padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; background: ${item.status === 'active' ? 'rgba(52,211,153,0.12)' : 'rgba(239,68,68,0.12)'}; color: ${item.status === 'active' ? '#34d399' : '#f87171'};">${item.status}</span></td>
+                    <td>${new Date(item.created_at).toLocaleDateString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function changeCityLocPage(delta) {
+            adminCityLocCurrentPage += delta;
+            renderAdminCityLocalitiesTable();
+        }
+
+        async function reloadAllData() {
+            if (!window.HousingSupabase) return;
+
+            dbProperties = await window.HousingSupabase.getProperties();
+            dbVisits = await window.HousingSupabase.getScheduledVisits();
+            dbLeads = await window.HousingSupabase.getContactInquiries();
+            await loadAdminCityLocalities();
+
+            if (document.getElementById('kpiPropertiesCount')) document.getElementById('kpiPropertiesCount').textContent = dbProperties.length;
+            if (document.getElementById('kpiVisitsCount')) document.getElementById('kpiVisitsCount').textContent = dbVisits.length;
+            if (document.getElementById('kpiLeadsCount')) document.getElementById('kpiLeadsCount').textContent = dbLeads.length;
+            if (document.getElementById('badgeVisitCount')) document.getElementById('badgeVisitCount').textContent = dbVisits.length;
+
+            await loadTopPicksData();
+            renderVisitsTable();
+            renderPropertiesTable();
+            renderLeadsTable();
+            
+            dbAdminLocalities = await window.HousingSupabase.getAdminCityLocalities();
+            renderLocalitiesTable();
+        }
+
+        function navToSection(sectionId) {
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+
+            event.currentTarget.classList.add('active');
+            const targetSec = document.getElementById(`sec-${sectionId}`);
+            if (targetSec) targetSec.classList.add('active');
+        }
+
+        function renderVisitsTable() {
+            const tbody = document.getElementById('visitsTbody');
+            const dashTbody = document.getElementById('dashboardVisitsTbody');
+            const search = document.getElementById('visitSearch')?.value.toLowerCase() || '';
+
+            let filtered = dbVisits;
+            if (search) {
+                filtered = filtered.filter(v => 
+                    (v.client_name && v.client_name.toLowerCase().includes(search)) ||
+                    (v.client_phone && v.client_phone.includes(search))
+                );
+            }
+
+            if (filtered.length === 0) {
+                const emptyRow = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 32px;">No scheduled site visits found.</td></tr>`;
+                tbody.innerHTML = emptyRow;
+                if (dashTbody) dashTbody.innerHTML = emptyRow;
+                return;
+            }
+
+            let html = '';
+            let dashHtml = '';
+
+            filtered.forEach((v, idx) => {
+                const row = `
+                <tr>
+                    <td>
+                        <div style="font-weight: 700; color: #ffffff;"><i class="fa-regular fa-user" style="margin-right: 6px; color: #a78bfa;"></i>${v.client_name || 'Client'}</div>
+                        <a href="tel:${v.client_phone}" style="color: #34d399; font-weight: 600; font-size: 13.5px;"><i class="fa-solid fa-phone"></i> ${v.client_phone || 'N/A'}</a>
+                    </td>
+                    <td>
+                        <div style="font-weight: 700; color: #ffffff; font-size: 15px;">${v.agent_name || 'N/A'}</div>
+                        <div style="font-size: 12px; color: #10b981; background: #d1fae5; display: inline-block; padding: 2px 8px; border-radius: 12px; margin-top: 4px; font-weight: 600;">
+                            <i class="fa-solid fa-certificate" style="margin-right: 4px;"></i>${v.agent_role || 'N/A'}
+                        </div>
+                    </td>
+                    <td><strong>${v.property_title || 'Property #' + v.property_id}</strong></td>
+                    <td>
+                        <div><i class="fa-regular fa-calendar" style="margin-right: 6px; color: #34d399;"></i>${v.visit_date}</div>
+                        <div style="font-size: 12px; color: var(--text-sub);">${v.visit_time}</div>
+                    </td>
+                    <td>
+                        <select onchange="updateVisitStatus('${v.id}', this.value)" class="form-control" style="padding: 4px 8px; font-size: 12.5px; width: auto;">
+                            <option value="pending" ${v.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="confirmed" ${v.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+                            <option value="completed" ${v.status === 'completed' ? 'selected' : ''}>Completed</option>
+                            <option value="cancelled" ${v.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                    </td>
+                    <td>
+                        <a href="tel:${v.client_phone}" class="btn-action btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+                            <i class="fa-solid fa-phone"></i> Call
+                        </a>
+                    </td>
+                </tr>
+                `;
+                html += row;
+                if (idx < 5) dashHtml += row;
+            });
+
+            tbody.innerHTML = html;
+            if (dashTbody) dashTbody.innerHTML = dashHtml;
+        }
+
+        async function updateVisitStatus(id, status) {
+            await window.HousingSupabase.updateVisitStatus(id, status);
+            await reloadAllData();
+        }
+
+        async function loadTopPicksData() {
+            const city = document.getElementById('topPickCitySelect')?.value || 'Bengaluru';
+            dbTopPicks = await window.HousingSupabase.getTopPicks(city);
+
+            if (document.getElementById('kpiTopPicksCount')) document.getElementById('kpiTopPicksCount').textContent = dbTopPicks.length;
+            if (document.getElementById('badgeTopPicksCount')) document.getElementById('badgeTopPicksCount').textContent = dbTopPicks.length;
+
+            const tbody = document.getElementById('topPicksTbody');
+            if (!dbTopPicks || dbTopPicks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-sub); padding: 32px;">No top picks found in database for ${city}. Click "+ Add New Top Pick" to create one.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            dbTopPicks.forEach(tp => {
+                html += `
+                <tr>
+                    <td><span style="background: #7c3aed; color: white; padding: 4px 10px; border-radius: 12px; font-weight: 800;">#0${tp.pick_number}</span></td>
+                    <td><strong>${tp.city || city}</strong></td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <img src="${tp.brand_logo}" style="height: 24px;" onerror="this.style.display='none'">
+                            <span style="font-weight: 700; color: #a78bfa;">${tp.brand_name}</span>
+                        </div>
+                    </td>
+                    <td><strong style="color: #ffffff;">${tp.title}</strong></td>
+                    <td>${tp.location}</td>
+                    <td style="color: #34d399; font-weight: 700;">${tp.price}</td>
+                    <td><span style="font-size: 12px; color: var(--text-sub);">${tp.property_type}</span></td>
+                    <td>
+                        <button class="btn-action btn-secondary" style="padding: 6px 10px; font-size: 12px;" onclick="openEditTopPickModal(${tp.id})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action" style="padding: 6px 10px; font-size: 12px; background: rgba(239,68,68,0.2); color: #f87171;" onclick="handleDeleteTopPick(${tp.id})"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function handleLogoFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const dataUrl = evt.target.result;
+                document.getElementById('editTpBrandLogo').value = dataUrl;
+                updateLogoPreview(dataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateLogoPreview(url) {
+            const img = document.getElementById('previewTpLogo');
+            if (img) {
+                img.src = url;
+                img.style.display = url ? 'block' : 'none';
+            }
+        }
+
+        function handleTopPickImageFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const dataUrl = evt.target.result;
+                document.getElementById('editTpImageUrl').value = dataUrl;
+                updateTopPickImagePreview(dataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateTopPickImagePreview(url) {
+            const img = document.getElementById('previewTpImage');
+            if (img) {
+                img.src = url;
+                img.style.display = url ? 'block' : 'none';
+            }
+        }
+
+        function openAddTopPickModal() {
+            document.getElementById('tpModalTitle').textContent = 'Add New Top Pick';
+            document.getElementById('editTpId').value = '';
+            document.getElementById('editTpCity').value = 'Bengaluru';
+            document.getElementById('editTpPickNum').value = '1';
+            document.getElementById('editTpBrandName').value = '';
+            document.getElementById('editTpBrandLogo').value = 'images/brand-1.avif';
+            updateLogoPreview('images/brand-1.avif');
+            document.getElementById('editTpTitle').value = '';
+            document.getElementById('editTpLocation').value = '';
+            document.getElementById('editTpPrice').value = '';
+            document.getElementById('editTpType').value = 'Residential Plots';
+            document.getElementById('editTpImageUrl').value = 'images/top-pick-1.png';
+            updateTopPickImagePreview('images/top-pick-1.png');
+
+            document.getElementById('topPickModal').classList.add('active');
+        }
+
+        function openEditTopPickModal(id) {
+            const tp = dbTopPicks.find(item => item.id === id);
+            if (!tp) return;
+
+            document.getElementById('tpModalTitle').textContent = 'Edit Top Pick';
+            document.getElementById('editTpId').value = tp.id;
+            document.getElementById('editTpCity').value = tp.city || 'Bengaluru';
+            document.getElementById('editTpPickNum').value = tp.pick_number || 1;
+            document.getElementById('editTpBrandName').value = tp.brand_name || '';
+            document.getElementById('editTpBrandLogo').value = tp.brand_logo || '';
+            updateLogoPreview(tp.brand_logo || '');
+            document.getElementById('editTpTitle').value = tp.title || '';
+            document.getElementById('editTpLocation').value = tp.location || '';
+            document.getElementById('editTpPrice').value = tp.price || '';
+            document.getElementById('editTpType').value = tp.property_type || '';
+            document.getElementById('editTpImageUrl').value = tp.image_url || '';
+            updateTopPickImagePreview(tp.image_url || '');
+
+            document.getElementById('topPickModal').classList.add('active');
+        }
+
+        async function handleSaveTopPickSubmit(e) {
+            e.preventDefault();
+            const tpData = {
+                id: document.getElementById('editTpId').value,
+                city: document.getElementById('editTpCity').value,
+                pick_number: document.getElementById('editTpPickNum').value,
+                brand_name: document.getElementById('editTpBrandName').value.trim(),
+                brand_logo: document.getElementById('editTpBrandLogo').value.trim(),
+                title: document.getElementById('editTpTitle').value.trim(),
+                location: document.getElementById('editTpLocation').value.trim(),
+                price: document.getElementById('editTpPrice').value.trim(),
+                property_type: document.getElementById('editTpType').value.trim(),
+                image_url: document.getElementById('editTpImageUrl').value.trim()
+            };
+
+            await window.HousingSupabase.saveTopPick(tpData);
+            closeAdminModal('topPickModal');
+            await loadTopPicksData();
+        }
+
+        async function handleDeleteTopPick(id) {
+            if (confirm('Delete this Top Pick entry?')) {
+                await window.HousingSupabase.deleteTopPick(id);
+                await loadTopPicksData();
+            }
+        }
+
+        function onCategoryChange(category) {
+            document.getElementById('catFieldsResidential').style.display = category === 'Residential Properties' ? 'block' : 'none';
+            document.getElementById('catFieldsNewLaunch').style.display = category === 'New Launch' ? 'block' : 'none';
+            document.getElementById('catFieldsCommercial').style.display = category === 'Commercial Properties' ? 'block' : 'none';
+            document.getElementById('catFieldsPlots').style.display = category === 'Plots/Lands' ? 'block' : 'none';
+        }
+
+        function handleMultiplePropFilesSelect(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            let loadedCount = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    currentPropPhotosList.push(evt.target.result);
+                    loadedCount++;
+                    if (loadedCount === files.length) {
+                        renderPropPhotosThumbnails();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPropPhotosThumbnails() {
+            const grid = document.getElementById('propPhotosThumbGrid');
+            if (!grid) return;
+            if (currentPropPhotosList.length === 0) {
+                grid.innerHTML = `<span style="font-size: 12px; color: var(--text-sub);">No photos uploaded yet. Click box above to select images.</span>`;
+                return;
+            }
+
+            let html = '';
+            currentPropPhotosList.forEach((url, idx) => {
+                html += `
+                <div class="thumb-card" style="background-image: url('${url}');">
+                    <button type="button" class="thumb-card-remove" onclick="removePropPhoto(${idx})"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        function removePropPhoto(index) {
+            currentPropPhotosList.splice(index, 1);
+            renderPropPhotosThumbnails();
+        }
+
+        function renderPropertiesTable() {
+            const tbody = document.getElementById('propertiesTbody');
+            if (!tbody) return;
+
+            // Read filter values
+            const searchVal  = (document.getElementById('propSearchInput')?.value || '').toLowerCase().trim();
+            const cityVal    = (document.getElementById('propCityFilter')?.value || '');
+            const catVal     = (document.getElementById('propCategoryFilter')?.value || '');
+            const statusVal  = (document.getElementById('propStatusFilter')?.value || '');
+
+            if (dbProperties.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 32px;">No properties found. Add one using the button above.</td></tr>`;
+                return;
+            }
+
+            let filtered = dbProperties.filter(p => {
+                // Text search: title, location, locality, city, owner_name
+                if (searchVal) {
+                    const haystack = [
+                        p.title, p.location, p.locality, p.city, p.owner_name, p.owner_phone
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(searchVal)) return false;
+                }
+                // City filter
+                if (cityVal && p.city !== cityVal) return false;
+                // Category filter (also check boolean flags for High Demand)
+                if (catVal) {
+                    if (catVal === 'High Demand') {
+                        if (!p.is_high_demand) return false;
+                    } else if (catVal === 'New Launch') {
+                        if (p.category !== 'New Launch' && !p.is_new_launch) return false;
+                    } else {
+                        if (p.category !== catVal) return false;
+                    }
+                }
+                // Status filter
+                if (statusVal && !(p.status || '').toLowerCase().includes(statusVal.toLowerCase())) return false;
+                return true;
+            });
+
+            // Update counter badge
+            const countEl = document.getElementById('propFilterCount');
+            if (countEl) {
+                const isFiltered = searchVal || cityVal || catVal || statusVal;
+                countEl.textContent = isFiltered ? `${filtered.length} of ${dbProperties.length} properties` : `${dbProperties.length} properties`;
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub); padding: 32px;"><i class="fa-solid fa-filter" style="margin-right: 8px; opacity: 0.5;"></i>No properties match the selected filters.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(p => {
+                const statusColor = (p.status || '').includes('Ready') ? '#34d399' : (p.status || '').includes('Construction') ? '#fbbf24' : '#60a5fa';
+                const statusBg   = (p.status || '').includes('Ready') ? 'rgba(52,211,153,0.12)' : (p.status || '').includes('Construction') ? 'rgba(251,191,36,0.12)' : 'rgba(96,165,250,0.12)';
+                const statusBadge = `<span style="padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; background: ${statusBg}; color: ${statusColor};">${p.status || 'Ready to Move'}</span>`;
+
+                // Mini category badges
+                let badges = '';
+                if (p.is_new_launch)  badges += `<span style="font-size: 10px; background: rgba(96,165,250,0.15); color: #60a5fa; padding: 2px 7px; border-radius: 8px; margin-right: 4px;">🚀 New</span>`;
+                if (p.is_recommended) badges += `<span style="font-size: 10px; background: rgba(167,139,250,0.15); color: #a78bfa; padding: 2px 7px; border-radius: 8px; margin-right: 4px;">🏠 Rec</span>`;
+                if (p.is_high_demand) badges += `<span style="font-size: 10px; background: rgba(251,191,36,0.15); color: #fbbf24; padding: 2px 7px; border-radius: 8px; margin-right: 4px;">🔥 Hot</span>`;
+                if (p.is_top_pick)    badges += `<span style="font-size: 10px; background: rgba(52,211,153,0.15); color: #34d399; padding: 2px 7px; border-radius: 8px;">⭐ Top</span>`;
+
+                html += `
+                <tr>
+                    <td>
+                        <strong style="color: #ffffff;">${p.title}</strong>
+                        ${badges ? `<div style="margin-top: 5px;">${badges}</div>` : ''}
+                    </td>
+                    <td>
+                        <div style="color: #a78bfa; font-weight: 700; font-size: 12px;">${p.category || 'Residential'}</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">${p.property_type || ''}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">${p.locality || p.location || ''}</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">${p.city || ''}</div>
+                    </td>
+                    <td>
+                        <div style="color: #34d399; font-weight: 700;">${p.rent || '—'}</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">Dep: ${p.deposit || '—'}</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;">${p.owner_name || '—'}</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">${p.owner_phone || ''}</div>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td style="white-space: nowrap;">
+                        <button class="btn-action btn-secondary" style="padding: 6px 10px; font-size: 12px; margin-right: 4px;" onclick="openEditPropModal('${p.id}')" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn-action" style="padding: 6px 10px; font-size: 12px; background: rgba(239,68,68,0.2); color: #f87171;" onclick="handleDeleteProp('${p.id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function clearPropFilters() {
+            const inputs = ['propSearchInput', 'propCityFilter', 'propCategoryFilter', 'propStatusFilter'];
+            inputs.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            renderPropertiesTable();
+        }
+
+        function renderLeadsTable() {
+            const tbody = document.getElementById('leadsTbody');
+            if (dbLeads.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 32px;">No leads received yet.</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            dbLeads.forEach(l => {
+                let propContext = '—';
+                if (l.project_title || l.brand_name) {
+                    propContext = `
+                        <div style="font-weight: 700; color: #a78bfa;">${l.project_title || 'N/A'}</div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">${l.brand_name || ''} • ${l.location || ''}</div>
+                        ${l.price ? `<div style="font-size: 11.5px; font-weight: 600; color: #34d399; margin-top: 2px;">${l.price}</div>` : ''}
+                    `;
+                }
+
+                html += `
+                <tr>
+                    <td><strong style="color: #ffffff;">${l.full_name}</strong></td>
+                    <td>
+                        <div style="font-weight: 600; color: #34d399;"><a href="tel:${l.phone}" style="color: inherit;">${l.phone}</a></div>
+                        <div style="font-size: 11.5px; color: var(--text-sub);">${l.email || 'N/A'}</div>
+                    </td>
+                    <td>${propContext}</td>
+                    <td>${l.home_loan_interest ? '✅ Interested' : 'No'}</td>
+                    <td>${new Date(l.created_at).toLocaleDateString()}</td>
+                </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderLocalitiesTable() {
+            const tbody = document.getElementById('localitiesTbody');
+            const searchVal = (document.getElementById('localitySearchInput')?.value || '').toLowerCase().trim();
+            const cityFilterVal = document.getElementById('localityCityFilter')?.value || '';
+            
+            if (!tbody) return;
+            
+            let filtered = dbAdminLocalities;
+            
+            if (cityFilterVal) {
+                filtered = filtered.filter(loc => loc.city === cityFilterVal);
+            }
+            
+            if (searchVal) {
+                filtered = filtered.filter(loc => 
+                    (loc.city && loc.city.toLowerCase().includes(searchVal)) ||
+                    (loc.locality && loc.locality.toLowerCase().includes(searchVal)) ||
+                    (String(loc.id) === searchVal)
+                );
+            }
+            
+            const countEl = document.getElementById('locsCount');
+            if (countEl) countEl.textContent = `(${filtered.length} total)`;
+            
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-sub); padding: 32px;">No localities found.</td></tr>`;
+                return;
+            }
+            
+            let html = '';
+            filtered.forEach(loc => {
+                html += `
+                <tr>
+                    <td>${loc.id}</td>
+                    <td><strong>${loc.city}</strong></td>
+                    <td>${loc.locality}</td>
+                    <td>
+                        <span style="padding: 4px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; background: ${loc.status === 'active' ? 'rgba(52,211,153,0.12)' : 'rgba(239,68,68,0.12)'}; color: ${loc.status === 'active' ? '#34d399' : '#f87171'};">${loc.status}</span>
+                    </td>
+                    <td>${new Date(loc.created_at).toLocaleString()}</td>
+                </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function openAddPropModal() {
+            document.getElementById('propModalTitle').textContent = 'Add New Property';
+            document.getElementById('editPropId').value = '';
+            document.getElementById('editCategory').value = 'Residential Properties';
+            onCategoryChange('Residential Properties');
+
+            document.getElementById('editTitle').value = '';
+            document.getElementById('editDescription').value = '';
+            document.getElementById('editCity').value = 'Bengaluru';
+            document.getElementById('editLocality').value = '';
+            document.getElementById('editLocation').value = '';
+            document.getElementById('editDistance').value = '1.8 km away';
+
+            document.getElementById('editRent').value = '';
+            document.getElementById('editDeposit').value = '';
+            document.getElementById('editMaint').value = '₹1,500';
+
+            document.getElementById('editArea').value = '1,150 sq.ft';
+            document.getElementById('editCarpet').value = '980 sq.ft';
+            document.getElementById('editBeds').value = '2 Bedrooms';
+            document.getElementById('editBaths').value = '2 Bathrooms';
+            document.getElementById('editBalconies').value = '2 Balconies';
+            document.getElementById('editFloorNumber').value = '3rd of 8 Floors';
+
+            const firstCity = Object.keys(cityLocalities).length > 0 ? Object.keys(cityLocalities)[0] : 'Bengaluru';
+            document.getElementById('editCity').value = firstCity;
+            populateAdminLocalityOptions();
+            
+            document.getElementById('editNearMetro').value = '';
+            document.getElementById('editNearTechpark').value = '';
+            document.getElementById('editNearSchool').value = '';
+            document.getElementById('editNearHospital').value = '';
+
+            document.getElementById('editOwnerName').value = '';
+            document.getElementById('editOwnerPhone').value = '';
+            document.getElementById('editOwnerWhatsapp').value = '';
+            document.getElementById('editOwnerEmail').value = '';
+            document.getElementById('editAgentCompany').value = '';
+
+            currentPropPhotosList = ['images/modern-2.png', 'images/modern-3.png'];
+            renderPropPhotosThumbnails();
+
+            document.getElementById('propModal').classList.add('active');
+        }
+
+        function openEditPropModal(id) {
+            const p = dbProperties.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('propModalTitle').textContent = 'Edit Property';
+            document.getElementById('editPropId').value = p.id;
+            
+            const cat = p.category || 'Residential Properties';
+            document.getElementById('editCategory').value = cat;
+            onCategoryChange(cat);
+
+            document.getElementById('editTitle').value = p.title || '';
+            document.getElementById('editDescription').value = p.description || '';
+            document.getElementById('editCity').value = p.city || 'Bengaluru';
+            populateAdminLocalityOptions(p.locality || '');
+            document.getElementById('editLocation').value = p.location || '';
+            document.getElementById('editDistance').value = p.distance || '';
+
+            document.getElementById('editRent').value = p.rent || '';
+            document.getElementById('editDeposit').value = p.deposit || '';
+            document.getElementById('editMaint').value = p.maint || '';
+
+            document.getElementById('editArea').value = p.area || '';
+            document.getElementById('editCarpet').value = p.carpet || '';
+            document.getElementById('editBeds').value = p.beds || '';
+            document.getElementById('editBaths').value = p.baths || '';
+            document.getElementById('editBalconies').value = p.balconies || '';
+            document.getElementById('editFloorNumber').value = p.floor_number || '';
+
+            document.getElementById('editNearMetro').value = p.near_metro || '';
+            document.getElementById('editNearTechpark').value = p.near_techpark || '';
+            document.getElementById('editNearSchool').value = p.near_school || '';
+            document.getElementById('editNearHospital').value = p.near_hospital || '';
+
+            document.getElementById('editOwnerName').value = p.owner_name || '';
+            document.getElementById('editOwnerType').value = p.owner_type || 'Verified Owner';
+            document.getElementById('editOwnerPhone').value = p.owner_phone || '';
+            document.getElementById('editOwnerWhatsapp').value = p.owner_whatsapp || '';
+            document.getElementById('editOwnerEmail').value = p.owner_email || '';
+            document.getElementById('editAgentCompany').value = p.agent_company || '';
+
+            document.getElementById('editIsNewLaunch').checked = !!p.is_new_launch;
+            document.getElementById('editIsRecommended').checked = !!p.is_recommended;
+            document.getElementById('editIsHighDemand').checked = !!p.is_high_demand;
+            document.getElementById('editIsTopPick').checked = !!p.is_top_pick;
+
+            if (Array.isArray(p.photos)) {
+                currentPropPhotosList = [...p.photos];
+            } else {
+                currentPropPhotosList = ['images/modern-2.png'];
+            }
+            renderPropPhotosThumbnails();
+
+            document.getElementById('propModal').classList.add('active');
+        }
+
+        function closeAdminModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        async function handleSavePropertySubmit(e) {
+            e.preventDefault();
+
+            // Collect selected amenities
+            const amenities = [];
+            document.querySelectorAll('#amenitiesCheckGrid input:checked').forEach(cb => amenities.push(cb.value));
+
+            const propData = {
+                id: document.getElementById('editPropId').value,
+                category: document.getElementById('editCategory').value,
+                property_type: document.getElementById('editPropertyType').value,
+                title: document.getElementById('editTitle').value.trim(),
+                description: document.getElementById('editDescription').value.trim(),
+                city: document.getElementById('editCity').value.trim(),
+                locality: document.getElementById('editLocality').value.trim(),
+                location: document.getElementById('editLocation').value.trim(),
+                distance: document.getElementById('editDistance').value.trim(),
+
+                rent: document.getElementById('editRent').value.trim(),
+                deposit: document.getElementById('editDeposit').value.trim(),
+                maint: document.getElementById('editMaint').value.trim(),
+                status: document.getElementById('editStatus').value,
+
+                area: document.getElementById('editArea').value.trim(),
+                carpet: document.getElementById('editCarpet').value.trim(),
+                beds: document.getElementById('editBeds').value.trim(),
+                baths: document.getElementById('editBaths').value.trim(),
+                balconies: document.getElementById('editBalconies').value.trim(),
+                floor_number: document.getElementById('editFloorNumber').value.trim(),
+                facing_direction: document.getElementById('editFacingDirection').value,
+                furnishing: document.getElementById('editFurnishing').value,
+                parking_type: document.getElementById('editParkingType').value,
+                tenant_preference: document.getElementById('editTenantPreference').value,
+
+                furnishing_items: document.getElementById('editFurnishingItems')?.value.trim() || '',
+                possession_date: document.getElementById('editPossessionDate')?.value.trim() || '',
+                total_units: document.getElementById('editTotalUnits')?.value.trim() || '',
+                unit_configs: document.getElementById('editUnitConfigs')?.value.trim() || '',
+                construction_status: document.getElementById('editConstructionStatus')?.value || 'Under Construction',
+                rera_id: document.getElementById('editReraId')?.value.trim() || '',
+                commercial_type: document.getElementById('editCommercialType')?.value || '',
+                lease_term: document.getElementById('editLeaseTerm')?.value.trim() || '',
+                pantry_available: document.getElementById('editPantryAvailable')?.checked || false,
+                plot_type: document.getElementById('editPlotType')?.value || 'Residential Plot / Layout',
+                plot_dimensions: document.getElementById('editPlotDimensions')?.value.trim() || '',
+                road_width: document.getElementById('editRoadWidth')?.value.trim() || '',
+                approval_type: document.getElementById('editApprovalType')?.value || 'CMDA & RERA Approved',
+                boundary_wall: document.getElementById('editBoundaryWall')?.checked || false,
+                corner_plot: document.getElementById('editCornerPlot')?.checked || false,
+                water_electricity: document.getElementById('editWaterElectricity')?.checked || false,
+
+                near_metro: document.getElementById('editNearMetro').value.trim(),
+                near_techpark: document.getElementById('editNearTechpark').value.trim(),
+                near_school: document.getElementById('editNearSchool').value.trim(),
+                near_hospital: document.getElementById('editNearHospital').value.trim(),
+
+                photos: currentPropPhotosList.length > 0 ? currentPropPhotosList : ['images/modern-2.png'],
+                floor_plan_img: document.getElementById('editFloorPlanImg').value.trim() || 'images/hero-bg.jpg',
+                virtual_tour_url: document.getElementById('editVirtualTourUrl').value.trim(),
+                amenities: amenities.length > 0 ? amenities : ['Parking', 'Security', 'Water Supply'],
+
+                owner_name: document.getElementById('editOwnerName').value.trim(),
+                owner_type: document.getElementById('editOwnerType').value,
+                owner_phone: document.getElementById('editOwnerPhone').value.trim(),
+                owner_whatsapp: document.getElementById('editOwnerWhatsapp').value.trim(),
+                owner_email: document.getElementById('editOwnerEmail').value.trim(),
+                agent_company: document.getElementById('editAgentCompany').value.trim(),
+
+                is_new_launch: document.getElementById('editIsNewLaunch')?.checked || false,
+                is_recommended: document.getElementById('editIsRecommended')?.checked || false,
+                is_high_demand: document.getElementById('editIsHighDemand')?.checked || false,
+                is_top_pick: document.getElementById('editIsTopPick')?.checked || false
+            };
+
+            await window.HousingSupabase.saveProperty(propData);
+            closeAdminModal('propModal');
+            await reloadAllData();
+        }
+
+        async function handleDeleteProp(id) {
+            if (confirm('Delete this property listing?')) {
+                await window.HousingSupabase.deleteProperty(id);
+                await reloadAllData();
+            }
+        }
+
+        function handleSaveSupabaseConfig(e) {
+            e.preventDefault();
+            const url = document.getElementById('inputSbUrl').value.trim();
+            const key = document.getElementById('inputSbKey').value.trim();
+            window.HousingSupabase.setConfig(url, key);
+            updateSidebarStatus();
+            reloadAllData();
+            alert('Supabase credentials updated!');
+        }
+    </script>
+</body>
+
+</html>

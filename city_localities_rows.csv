@@ -1,0 +1,117 @@
+id,city,locality,status,created_at
+1,Ahmedabad,Ashram Road,active,2026-07-29 10:13:36.415972+00
+2,Ahmedabad,Bodakdev,active,2026-07-29 10:13:36.415972+00
+3,Ahmedabad,Naranpura,active,2026-07-29 10:13:36.415972+00
+4,Ahmedabad,Prahlad Nagar,active,2026-07-29 10:13:36.415972+00
+5,Ahmedabad,SG Highway,active,2026-07-29 10:13:36.415972+00
+6,Ahmedabad,Satellite,active,2026-07-29 10:13:36.415972+00
+7,Ahmedabad,South Bopal,active,2026-07-29 10:13:36.415972+00
+8,Ahmedabad,Thaltej,active,2026-07-29 10:13:36.415972+00
+9,Ahmedabad,Vastrapur,active,2026-07-29 10:13:36.415972+00
+10,Ahmedabad,Vejalpur,active,2026-07-29 10:13:36.415972+00
+11,Bengaluru,Bellandur,active,2026-07-29 10:13:36.415972+00
+12,Bengaluru,Budigere Cross,active,2026-07-29 10:13:36.415972+00
+13,Bengaluru,Electronic City,active,2026-07-29 10:13:36.415972+00
+14,Bengaluru,HSR Layout,active,2026-07-29 10:13:36.415972+00
+15,Bengaluru,Indiranagar,active,2026-07-29 10:13:36.415972+00
+16,Bengaluru,Jakkur,active,2026-07-29 10:13:36.415972+00
+17,Bengaluru,Koramangala,active,2026-07-29 10:13:36.415972+00
+18,Bengaluru,Magadi Road,active,2026-07-29 10:13:36.415972+00
+19,Bengaluru,Malleshwaram,active,2026-07-29 10:13:36.415972+00
+20,Bengaluru,Marathahalli,active,2026-07-29 10:13:36.415972+00
+21,Bengaluru,Panathur,active,2026-07-29 10:13:36.415972+00
+22,Bengaluru,Varthur,active,2026-07-29 10:13:36.415972+00
+23,Bengaluru,Whitefield,active,2026-07-29 10:13:36.415972+00
+24,Bengaluru,Yelahanka,active,2026-07-29 10:13:36.415972+00
+25,Chennai,Adyar,active,2026-07-29 10:13:36.415972+00
+26,Chennai,Anna Nagar,active,2026-07-29 10:13:36.415972+00
+27,Chennai,Besant Nagar,active,2026-07-29 10:13:36.415972+00
+28,Chennai,ECR,active,2026-07-29 10:13:36.415972+00
+29,Chennai,Guduvanchery,active,2026-07-29 10:13:36.415972+00
+30,Chennai,Guindy,active,2026-07-29 10:13:36.415972+00
+31,Chennai,Kelambakkam,active,2026-07-29 10:13:36.415972+00
+32,Chennai,Kovilambakkam,active,2026-07-29 10:13:36.415972+00
+33,Chennai,Mylapore,active,2026-07-29 10:13:36.415972+00
+34,Chennai,Navalur,active,2026-07-29 10:13:36.415972+00
+35,Chennai,Perungudi,active,2026-07-29 10:13:36.415972+00
+36,Chennai,Porur,active,2026-07-29 10:13:36.415972+00
+37,Chennai,Vadapalani,active,2026-07-29 10:13:36.415972+00
+38,Chennai,Velachery,active,2026-07-29 10:13:36.415972+00
+39,Kolkata,Alipore,active,2026-07-29 10:13:36.415972+00
+40,Kolkata,Ballygunge,active,2026-07-29 10:13:36.415972+00
+41,Kolkata,EM Bypass,active,2026-07-29 10:13:36.415972+00
+42,Kolkata,Lake Gardens,active,2026-07-29 10:13:36.415972+00
+43,Kolkata,Madhyamgram,active,2026-07-29 10:13:36.415972+00
+44,Kolkata,New Alipore,active,2026-07-29 10:13:36.415972+00
+45,Kolkata,Newtown,active,2026-07-29 10:13:36.415972+00
+46,Kolkata,Rajarhat,active,2026-07-29 10:13:36.415972+00
+47,Kolkata,Salt Lake,active,2026-07-29 10:13:36.415972+00
+48,Kolkata,Sonepur,active,2026-07-29 10:13:36.415972+00
+49,Kolkata,Topsia,active,2026-07-29 10:13:36.415972+00
+50,Mumbai,Andheri West,active,2026-07-29 10:13:36.415972+00
+51,Mumbai,Bandra West,active,2026-07-29 10:13:36.415972+00
+52,Mumbai,Borivali East,active,2026-07-29 10:13:36.415972+00
+53,Mumbai,Byculla East,active,2026-07-29 10:13:36.415972+00
+54,Mumbai,Dombivli East,active,2026-07-29 10:13:36.415972+00
+55,Mumbai,Juhu,active,2026-07-29 10:13:36.415972+00
+56,Mumbai,Kandivali East,active,2026-07-29 10:13:36.415972+00
+57,Mumbai,Lower Parel,active,2026-07-29 10:13:36.415972+00
+58,Mumbai,Malad West,active,2026-07-29 10:13:36.415972+00
+59,Mumbai,Powai,active,2026-07-29 10:13:36.415972+00
+60,Mumbai,Thane West,active,2026-07-29 10:13:36.415972+00
+61,Mumbai,Virar West,active,2026-07-29 10:13:36.415972+00
+62,Mumbai,Worli,active,2026-07-29 10:13:36.415972+00
+63,Pune,Baner,active,2026-07-29 10:13:36.415972+00
+64,Pune,Hadapsar,active,2026-07-29 10:13:36.415972+00
+65,Pune,Hinjewadi,active,2026-07-29 10:13:36.415972+00
+66,Pune,Kalyani Nagar,active,2026-07-29 10:13:36.415972+00
+67,Pune,Kharadi,active,2026-07-29 10:13:36.415972+00
+68,Pune,Koregaon Park,active,2026-07-29 10:13:36.415972+00
+69,Pune,Manjari,active,2026-07-29 10:13:36.415972+00
+70,Pune,NIBM Road,active,2026-07-29 10:13:36.415972+00
+71,Pune,Viman Nagar,active,2026-07-29 10:13:36.415972+00
+72,Pune,Wakad,active,2026-07-29 10:13:36.415972+00
+73,Delhi,Connaught Place,active,2026-07-29 10:13:36.415972+00
+74,Delhi,Saket,active,2026-07-29 10:13:36.415972+00
+75,Delhi,Dwarka,active,2026-07-29 10:13:36.415972+00
+76,Delhi,Karol Bagh,active,2026-07-29 10:13:36.415972+00
+77,Delhi,Vasant Kunj,active,2026-07-29 10:13:36.415972+00
+78,Delhi,Greater Kailash,active,2026-07-29 10:13:36.415972+00
+79,Delhi,Rajouri Garden,active,2026-07-29 10:13:36.415972+00
+80,Delhi,Lajpat Nagar,active,2026-07-29 10:13:36.415972+00
+81,Delhi,Rohini,active,2026-07-29 10:13:36.415972+00
+82,Noida,Sector 62,active,2026-07-29 10:13:36.415972+00
+83,Noida,Sector 18,active,2026-07-29 10:13:36.415972+00
+84,Noida,Sector 150,active,2026-07-29 10:13:36.415972+00
+85,Noida,Sector 76,active,2026-07-29 10:13:36.415972+00
+86,Noida,Sector 137,active,2026-07-29 10:13:36.415972+00
+87,Noida,Sector 50,active,2026-07-29 10:13:36.415972+00
+88,Noida,Sector 128,active,2026-07-29 10:13:36.415972+00
+89,Gurgaon,DLF Phase 3,active,2026-07-29 10:13:36.415972+00
+90,Gurgaon,Sector 56,active,2026-07-29 10:13:36.415972+00
+91,Gurgaon,Sector 48,active,2026-07-29 10:13:36.415972+00
+92,Gurgaon,Sohna Road,active,2026-07-29 10:13:36.415972+00
+93,Gurgaon,Golf Course Road,active,2026-07-29 10:13:36.415972+00
+94,Gurgaon,MG Road,active,2026-07-29 10:13:36.415972+00
+95,Gurgaon,Sector 21,active,2026-07-29 10:13:36.415972+00
+96,Hyderabad,Gachibowli,active,2026-07-29 10:13:36.415972+00
+97,Hyderabad,Madhapur,active,2026-07-29 10:13:36.415972+00
+98,Hyderabad,Jubilee Hills,active,2026-07-29 10:13:36.415972+00
+99,Hyderabad,Banjara Hills,active,2026-07-29 10:13:36.415972+00
+100,Hyderabad,Kondapur,active,2026-07-29 10:13:36.415972+00
+101,Hyderabad,Kukatpally,active,2026-07-29 10:13:36.415972+00
+102,Hyderabad,Begumpet,active,2026-07-29 10:13:36.415972+00
+103,Hyderabad,Secunderabad,active,2026-07-29 10:13:36.415972+00
+104,Thane,Ghodbunder Road,active,2026-07-29 10:13:36.415972+00
+105,Thane,Thane West,active,2026-07-29 10:13:36.415972+00
+106,Thane,Thane East,active,2026-07-29 10:13:36.415972+00
+107,Thane,Majiwada,active,2026-07-29 10:13:36.415972+00
+108,Thane,Vartak Nagar,active,2026-07-29 10:13:36.415972+00
+109,Thane,Kolshet Road,active,2026-07-29 10:13:36.415972+00
+110,Navi Mumbai,Vashi,active,2026-07-29 10:13:36.415972+00
+111,Navi Mumbai,Koparkhairane,active,2026-07-29 10:13:36.415972+00
+112,Navi Mumbai,Nerul,active,2026-07-29 10:13:36.415972+00
+113,Navi Mumbai,Belapur,active,2026-07-29 10:13:36.415972+00
+114,Navi Mumbai,Kharghar,active,2026-07-29 10:13:36.415972+00
+115,Navi Mumbai,Airoli,active,2026-07-29 10:13:36.415972+00
+116,Navi Mumbai,Panvel,active,2026-07-29 10:13:36.415972+00
